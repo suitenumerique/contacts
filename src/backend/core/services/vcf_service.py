@@ -248,7 +248,8 @@ def _values(component):
 def _decode_n(value):
     """Split N into its columns.
 
-    The first honorific of the prefix gives the form of address.
+    The first known honorific of the prefix gives the form of address.
+    The other values, such as Dr, stay in the name prefix.
     """
     family, given, middle, prefix, suffix = _parts(value, 5)
     form_of_address, prefixes = "", []
@@ -604,9 +605,11 @@ def _read_kind(name, line, stated):
     value = _unescape(line.value).strip().lower()
     if name == "KIND" and value in _KINDS:
         stated[name] = value
-    elif name == "X-ABSHOWAS" and value == "company":
+        return True
+    if name == "X-ABSHOWAS" and value == "company":
         stated[name] = ContactKind.ORG.value
-    return name in stated
+        return True
+    return False
 
 
 def _parse_card(lines):

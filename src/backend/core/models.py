@@ -242,9 +242,9 @@ def compose_name(*parts):
 
 
 class ContactKind(models.TextChoices):
-    """What a contact card stands for (vCard KIND, JSContact kind).
+    """What a contact is. The values are those of vCard KIND and JSContact kind.
 
-    Empty means not stated; the card then reads as a person.
+    Empty means not stated. The app then shows the contact as a person.
     """
 
     INDIVIDUAL = "individual", "Individual"
@@ -253,10 +253,9 @@ class ContactKind(models.TextChoices):
 
 
 class FormOfAddress(models.TextChoices):
-    """Form of address used before a contact's name, such as "Ms".
+    """Form of address before the name of a contact, such as "Ms".
 
-    Empty means not stated. It is not a gender: map it to one only where a
-    format asks for a gender.
+    It is not a grammatical gender. Empty means not stated.
     """
 
     MR = "mr", "Mr"
@@ -264,49 +263,74 @@ class FormOfAddress(models.TextChoices):
     UNSPECIFIED = "", "Not stated"
 
 
-# The honorific written for each form of address.
+# The French honorific of each form of address. The exports write it in
+# the vCard N prefix and in the JSContact name components.
 WRITTEN_HONORIFICS = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"}
 
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
-# cell, lowercased.
-# Abbreviations with another meaning in another language are not read:
-# "Fr." is Frau in German and Father in English, "Sr." is Señor in Spanish
-# and Sister in English.
+# cell, lowercased. Abbreviations with another meaning in another language
+# are not read: "Fr." is Frau in German and Father in English. "Sr." is
+# Señor in Spanish and Sister in English.
 HONORIFICS = {
     **dict.fromkeys(
         (
-            *("m", "m.", "monsieur"),
-            *("mr", "mr."),
-            *("herr", "hr."),
-            *("dhr.", "de heer", "meneer", "mijnheer"),
-            *("señor", "senor"),
-            *("sig.", "signor", "signore"),
+            # French, English
+            "m",
+            "m.",
+            "monsieur",
+            "mr",
+            "mr.",
+            # German, Dutch
+            "herr",
+            "hr.",
+            "dhr.",
+            "de heer",
+            "meneer",
+            "mijnheer",
+            # Spanish, Italian, Portuguese
+            "señor",
+            "senor",
+            "sig.",
+            "signor",
+            "signore",
             "senhor",
-        ),
+        ),  # fmt: skip
         FormOfAddress.MR.value,
     ),
     **dict.fromkeys(
         (
-            *("mme", "mme.", "madame"),
-            *("mrs", "mrs.", "ms", "ms."),
+            # French, English
+            "mme",
+            "mme.",
+            "madame",
+            "mrs",
+            "mrs.",
+            "ms",
+            "ms.",
+            # German, Dutch
             "frau",
-            *("mevr.", "mevrouw"),
-            *("sra.", "señora", "senora"),
-            *("sig.ra", "signora"),
+            "mevr.",
+            "mevrouw",
+            # Spanish, Italian, Portuguese
+            "sra.",
+            "señora",
+            "senora",
+            "sig.ra",
+            "signora",
             "senhora",
-        ),
-        FormOfAddress.MS.value,
-    ),
-    # Mademoiselle is no longer used by administrations (circulaire du
-    # 21 février 2012). It and the other forms for an unmarried woman are
-    # read as Madame.
-    **dict.fromkeys(
-        (
-            *("mlle", "mlle.", "melle", "mademoiselle"),
+            # Forms for an unmarried woman. Administrations no longer use
+            # Mademoiselle (circulaire du 21 février 2012).
+            "mlle",
+            "mlle.",
+            "melle",
+            "mademoiselle",
             "miss",
-            *("srta.", "señorita", "senorita"),
-            *("sig.na", "signorina"),
-        ),
+            "srta.",
+            "señorita",
+            "senorita",
+            "sig.na",
+            "signorina",
+        ),  # fmt: skip
         FormOfAddress.MS.value,
     ),
 }
