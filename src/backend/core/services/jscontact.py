@@ -33,6 +33,8 @@ UID_PREFIX = "urn:uuid:"
 # "private"; anything else is kept as a free-text label.
 _CONTEXTS = {"work": "work", "home": "private", "private": "private"}
 # Contacts' name parts to JSContact name component kinds (RFC 9553, 2.2.1).
+# The honorific suffix is free text. All of it goes in "credential". The map
+# does not find a generation marker, such as Jr., in it.
 _NAME_COMPONENTS = (
     ("honorific_prefix", "title"),
     ("given_name", "given"),

@@ -248,8 +248,9 @@ def _values(component):
 def _decode_n(value):
     """Split N into its columns.
 
-    The first known honorific of the prefix gives the form of address.
-    The other values, such as Dr, stay in the honorific prefix.
+    The first value of the prefix that is a form of address alias gives the
+    form of address. The other values, such as Dr, stay in the honorific
+    prefix.
     """
     family, given, middle, prefix, suffix = _parts(value, 5)
     form_of_address, prefixes = "", []
