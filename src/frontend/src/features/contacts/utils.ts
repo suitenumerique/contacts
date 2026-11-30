@@ -45,7 +45,7 @@ export const composedNameOf = (contact: NameParts) =>
     contact.honorific_suffix,
   );
 
-/** Every structured part, title included, for the detail pane. */
+/** The honorific prefix and the composed name. The form of address is not included. */
 export const structuredNameOf = (contact: NameParts) =>
   composeName(contact.honorific_prefix, composedNameOf(contact));
 
