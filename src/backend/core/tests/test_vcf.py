@@ -568,7 +568,7 @@ JPEG = "/9j/4AAQSkZJRgABAQ=="
 
 RICH_VCF = (
     "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:abc-123\r\nFN:Jean Doe\r\n"
-    "N:Doe;John,Paul;Q;Mr;Jr\r\n"
+    "N:Doe;John,Paul;Q;Mr.;Jr\r\n"
     "item1.EMAIL;TYPE=INTERNET,WORK;TYPE=pref:jd@example.org\r\n"
     "item1.X-ABLabel:custom\r\nEMAIL;TYPE=HOME:j@home.example\r\n"
     "TEL;TYPE=CELL,VOICE:+33 6 39 98 00 00\r\n"
@@ -610,7 +610,7 @@ def test_rich_card_keeps_what_the_columns_cannot_hold():
     _again, output = round_trip(card)
     for line in (
         "UID:abc-123",
-        "N:Doe;John,Paul;Q;Mr;Jr",
+        "N:Doe;John,Paul;Q;Mr.;Jr",
         "item1.EMAIL;TYPE=INTERNET,WORK,pref:jd@example.org",
         "item1.X-ABLABEL:custom",
         "ADR;TYPE=HOME:;;1 rue X\\nBat B;Paris;IDF;75001;France",

@@ -129,7 +129,8 @@ The REST paths on this page are relative to `/api/v1.0/`.
   and the star. Export via
   `GET /contacts/export-vcf/` or `export-csv/` (`core/services/csv_service.py`
   documents the CSV columns). The exports write the form of address
-  (`M.`, `Mr`) in the language of `LANGUAGE_CODE`, not of the user.
+  (`M.`, `Mr`) in the language of `LANGUAGE_CODE`, not of the user. An
+  imported vCard keeps its own spelling.
 
 ## Scheduled jobs
 

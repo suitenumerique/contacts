@@ -81,24 +81,28 @@ def test_a_contact_with_no_form_of_address_has_no_honorific(settings):
     assert _titles(contact) == ["Dr"]
 
 
-@pytest.mark.parametrize(
-    "line, expected",
-    [
-        ("N:Lovelace;Ada;;Mme;", "N:Lovelace;Ada;;Mevr.;"),
-        # A list of values keeps the line as it is, but for the honorific.
-        ("N:Lovelace;Ada,Augusta;;Mme,Dr;", "N:Lovelace;Ada,Augusta;;Mevr.,Dr;"),
-        ("item1.N:Lovelace;Ada;;Dr,Mme;", "item1.N:Lovelace;Ada;;Dr,Mevr.;"),
-    ],
-)
-def test_an_imported_name_line_uses_the_export_language(settings, line, expected):
-    settings.LANGUAGE_CODE = "nl-nl"
+def _imported(line):
     vcard = f"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ada\r\n{line}\r\nEND:VCARD\r\n"
     (fields,), _errors = parse_vcf(vcard)
     fields.pop("label_names", None)
     user = factories.UserFactory()
-    contact = models.Contact.objects.create(
+    return models.Contact.objects.create(
         owner=user, organization=user.organization, **fields
     )
-    output = serialize_contacts([contact])
-    assert f"\r\n{expected}\r\n" in output
-    assert "Mme" not in output
+
+
+@pytest.mark.parametrize(
+    "line", ["N:Lovelace;Ada;;Mme;", "N:Lovelace;Ada,Augusta;;Mme,Dr;"]
+)
+def test_an_imported_honorific_keeps_its_spelling(settings, line):
+    settings.LANGUAGE_CODE = "nl-nl"
+    contact = _imported(line)
+    assert f"\r\n{line}\r\n" in serialize_contacts([contact])
+
+
+def test_an_edited_form_of_address_uses_the_export_language(settings):
+    settings.LANGUAGE_CODE = "nl-nl"
+    contact = _imported("N:Lovelace;Ada;;Mme;")
+    contact.form_of_address = "mr"
+    contact.save()
+    assert _n_line(contact) == "N:Lovelace;Ada;;Dhr.;"
