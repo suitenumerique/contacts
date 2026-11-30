@@ -454,6 +454,18 @@ $radius: 4px;
   &--brand {
     background-color: var(--c--contextuals--background--semantic--brand--primary);
   }
+
+  &--organization {
+    border-radius: $radius;
+  }
+
+  &--organization.contact-avatar--xs {
+    border-radius: 3px;
+  }
+
+  &--organization.contact-avatar--lg {
+    border-radius: 12px;
+  }
 }
 
 .group-icon {

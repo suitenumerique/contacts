@@ -1,11 +1,10 @@
 /**
  * Avatar of a contact. A photo (data: URI or https URL) wins when set.
- * Else the avatar shows a building for an organization, or the initials,
- * on a color from the name. The xs size shows only the color.
+ * Else the avatar shows the initials on a color from the name. The xs size
+ * shows only the color. An organization has a square avatar.
  */
 
 import clsx from "clsx";
-import { Building } from "@gouvfr-lasuite/ui-components/icons";
 
 const AVATAR_COLORS = [
   "#4B6BF0",
@@ -47,8 +46,6 @@ export const colorOf = (name: string) => {
 
 export type AvatarSize = "xs" | "sm" | "lg";
 
-const ICON_SIZES: Record<Exclude<AvatarSize, "xs">, number> = { sm: 14, lg: 32 };
-
 interface ContactAvatarProps {
   name: string;
   givenName?: string;
@@ -57,7 +54,7 @@ interface ContactAvatarProps {
   size?: AvatarSize;
   /** Use the brand color instead of the per-name one (the open card). */
   brand?: boolean;
-  /** Show a building instead of the initials. */
+  /** Use a square shape instead of a circle. */
   organization?: boolean;
 }
 
@@ -70,7 +67,9 @@ export const ContactAvatar = ({
   brand = false,
   organization = false,
 }: ContactAvatarProps) => {
-  const className = clsx("contact-avatar", `contact-avatar--${size}`);
+  const className = clsx("contact-avatar", `contact-avatar--${size}`, {
+    "contact-avatar--organization": organization,
+  });
   if (photo) {
     return <img className={className} src={photo} alt="" aria-hidden="true" />;
   }
@@ -80,12 +79,7 @@ export const ContactAvatar = ({
       style={brand ? undefined : { backgroundColor: colorOf(name) }}
       aria-hidden="true"
     >
-      {size !== "xs" &&
-        (organization ? (
-          <Building size={ICON_SIZES[size]} />
-        ) : (
-          initialsOf(name, givenName, familyName)
-        ))}
+      {size !== "xs" && initialsOf(name, givenName, familyName)}
     </span>
   );
 };
