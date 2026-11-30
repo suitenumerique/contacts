@@ -269,7 +269,9 @@ WRITTEN_HONORIFICS = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme
 
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased.
-# "Fr." is not read: it is Frau in German, and Father in English.
+# Abbreviations with another meaning in another language are not read:
+# "Fr." is Frau in German and Father in English, "Sr." is Señor in Spanish
+# and Sister in English.
 HONORIFICS = {
     **dict.fromkeys(
         (
@@ -277,7 +279,7 @@ HONORIFICS = {
             *("mr", "mr."),
             *("herr", "hr."),
             *("dhr.", "de heer", "meneer", "mijnheer"),
-            *("sr.", "señor", "senor"),
+            *("señor", "senor"),
             *("sig.", "signor", "signore"),
             "senhor",
         ),

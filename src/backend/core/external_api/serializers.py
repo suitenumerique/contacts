@@ -12,7 +12,7 @@ from drf_spectacular.utils import PolymorphicProxySerializer
 from rest_framework import serializers
 
 from core.models import FormOfAddress
-from core.services import interactions, jscontact, vcf_service
+from core.services import interactions, jscontact
 from core.services import search as search_service
 
 # pylint: disable=abstract-method
@@ -59,15 +59,6 @@ class NicknameSerializer(serializers.Serializer):
     """A JSContact Nickname."""
 
     name = serializers.CharField()
-
-
-class SpeakToAsSerializer(serializers.Serializer):
-    """How to address the person."""
-
-    grammaticalGender = serializers.ChoiceField(  # JSContact's name
-        choices=vcf_service.GRAMMATICAL_GENDERS,
-        help_text="The vCard GRAMGENDER, else masculine for mr, feminine for ms.",
-    )
 
 
 class OrgUnitSerializer(serializers.Serializer):
@@ -138,7 +129,6 @@ class ContactCardSerializer(_CardSerializer):
             "nicknames": serializers.DictField(
                 child=NicknameSerializer(), required=False
             ),
-            "speakToAs": SpeakToAsSerializer(required=False),
             "emails": serializers.DictField(
                 child=EmailAddressSerializer(),
                 required=False,

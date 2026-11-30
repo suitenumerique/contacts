@@ -19,8 +19,7 @@ Conformance notes:
 from django.conf import settings
 
 from core.enums import Scope
-from core.models import WRITTEN_HONORIFICS, FormOfAddress
-from core.services.vcf_service import stated_grammatical_gender
+from core.models import WRITTEN_HONORIFICS
 
 VERSION = "1.0"
 
@@ -41,13 +40,6 @@ _NAME_COMPONENTS = (
     ("family_name", "surname"),
     ("name_suffix", "credential"),
 )
-
-# The grammatical gender of a form of address, when no GRAMGENDER states
-# one. A form of address with no entry gives no gender.
-_FORM_GENDERS = {
-    FormOfAddress.MR.value: "masculine",
-    FormOfAddress.MS.value: "feminine",
-}
 
 
 def vendor(name):
@@ -111,12 +103,6 @@ def contact_card(contact):
 
     if nickname := value("nickname"):
         card["nicknames"] = {"k1": {"name": nickname}}
-    extra = value("vcard_extra") or {}
-    gender = stated_grammatical_gender(extra.get("GRAMGENDER"))
-    if not gender:
-        gender = _FORM_GENDERS.get(form_of_address)
-    if gender:
-        card["speakToAs"] = {"grammaticalGender": gender}
     if emails := _emails(value("emails")):
         card["emails"] = emails
 

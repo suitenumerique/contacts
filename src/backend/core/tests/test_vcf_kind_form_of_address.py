@@ -82,11 +82,12 @@ def test_the_honorific_of_n_gives_the_form_of_address(prefix, form_of_address):
     assert card["name_prefix"] == ""
 
 
-def test_fr_stays_a_name_prefix():
-    """Fr. is Frau in German and Father in English: it is not read."""
-    (card,), _errors = parse_vcf(_card("N:Brown;John;;Fr.;"))
+@pytest.mark.parametrize("prefix", ["Fr.", "Sr."])
+def test_an_ambiguous_abbreviation_stays_a_name_prefix(prefix):
+    """Fr. (Frau, Father) and Sr. (Señor, Sister) are not read."""
+    (card,), _errors = parse_vcf(_card(f"N:Smith;Mary;;{prefix};"))
     assert card["form_of_address"] == ""
-    assert card["name_prefix"] == "Fr."
+    assert card["name_prefix"] == prefix
 
 
 def test_gramgender_does_not_give_a_form_of_address():
