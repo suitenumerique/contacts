@@ -123,14 +123,16 @@ def test_restore_returns_the_contact_before_a_delete_can_remove_it(monkeypatch):
     contact = factories.ContactFactory(owner=user, deleted_at=timezone.now())
     url = f"{CONTACTS_URL}{contact.id}/"
     original = ContactViewSet.get_queryset
-    calls = []
+    reads = 0
+    deleters = []
     results = {}
 
     def delete_after_the_first_read(view):
+        nonlocal reads
         if view.action == "restore":
-            calls.append(view)
-            if len(calls) == 2:
-                calls.append(
+            reads += 1
+            if reads == 2:
+                deleters.append(
                     in_thread(
                         lambda: results.update(
                             trashed=client_for(user).delete(url).status_code,
@@ -141,13 +143,13 @@ def test_restore_returns_the_contact_before_a_delete_can_remove_it(monkeypatch):
                     )
                 )
                 # The delete waits for the lock of the restore.
-                calls[-1].join(1)
+                deleters[0].join(1)
         return original(view)
 
     monkeypatch.setattr(ContactViewSet, "get_queryset", delete_after_the_first_read)
 
     response = client_for(user).post(f"{url}restore/")
-    calls[-1].join(10)
+    deleters[0].join(10)
 
     assert response.status_code == 200
     assert response.json()["deleted_at"] is None

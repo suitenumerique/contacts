@@ -384,8 +384,7 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
         """Read the contact again and lock its row until the transaction ends.
 
         The row that ``get_object`` read can be stale. A concurrent delete or
-        restore of the same contact waits for the lock. The caller then
-        checks the current state of the row.
+        restore of the same contact waits for the lock.
         """
         locked = (
             models.Contact.objects.select_for_update().filter(pk=contact.pk).first()
@@ -511,13 +510,13 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
 
     @transaction.atomic
     def perform_destroy(self, instance):
-        """Move a contact to the corbeille, or with ``permanent``, delete it.
+        """Move a contact to the corbeille, or delete it with ``permanent``.
 
-        The client states the intent. The server does not infer it from
-        ``deleted_at``: with stale data, a "move to trash" could then
-        delete a contact that another tab has already trashed. So a plain
-        delete of a trashed contact changes nothing, and a permanent
-        delete of a live contact is refused.
+        The client states the intent; the server does not infer it from
+        ``deleted_at``. With stale data, a "move to trash" could otherwise
+        delete a contact that another tab already trashed. So a plain
+        delete of a trashed contact changes nothing. A permanent delete of
+        a live contact is refused.
 
         Deleting an overlay just drops the local edits (revert to source),
         so it is removed outright rather than sent to the corbeille.
@@ -527,19 +526,20 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
         if instance.overlay_of_id is not None:
             instance.delete()
             return
-        if self.request.query_params.get("permanent") != "true":
+        if self.request.query_params.get("permanent") == "true":
             if instance.deleted_at is None:
-                instance.deleted_at = timezone.now()
-                instance.updated_by = self.acting_user
-                instance.save(update_fields=["deleted_at", "updated_by", "updated_at"])
+                raise drf_exceptions.ValidationError(
+                    "This contact is not in the trash; move it there before you "
+                    "delete it permanently."
+                )
+            # Contact.delete detaches the users' overlays of the row.
+            instance.delete()
             return
-        if instance.deleted_at is None:
-            raise drf_exceptions.ValidationError(
-                "This contact is not in the trash; move it there before you "
-                "delete it permanently."
-            )
-        # Contact.delete detaches the users' overlays of the row.
-        instance.delete()
+        if instance.deleted_at is not None:
+            return
+        instance.deleted_at = timezone.now()
+        instance.updated_by = self.acting_user
+        instance.save(update_fields=["deleted_at", "updated_by", "updated_at"])
 
     @extend_schema(request=None, responses=serializers.ContactSerializer)
     @action(detail=True, methods=["post"], url_path="restore")
@@ -552,7 +552,7 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
             if locked.deleted_at is not None:
                 locked.deleted_at = None
                 locked.save(update_fields=["deleted_at", "updated_at"])
-            # The lock keeps the row until the response has it.
+            # Serialize under the lock, so a delete cannot remove the row first.
             restored = self._serialize(self.get_queryset().get(pk=contact.pk))
         return response.Response(restored)
 
