@@ -217,14 +217,15 @@ export const ContactFormModal = ({
     family_name: familyName,
     name_suffix: nameSuffix,
   });
-  // An emptied custom name falls back to the parts, as the server does. An
-  // organization has no name parts: its name is the displayed name.
+  // An emptied custom name falls back to the parts, as the server does. A
+  // structure uses the full name as it is.
   const displayedName = isOrg
     ? fullName.trim()
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
-  // The person's name state when the user chose "organization", to get it
-  // back if the user changes their mind before editing the organization name.
+  // The name state of the person when the user selects a structure. It comes
+  // back when the user selects a person again and the structure name still
+  // matches the name copied on the switch.
   const [personName, setPersonName] = useState<{
     fullName: string;
     isFullNameCustom: boolean;
@@ -289,11 +290,11 @@ export const ContactFormModal = ({
   const handleSave = async () => {
     setError(null);
     const payload: ContactPayload = {
-      // An organization contact carries no labels (they are per user).
+      // Shared contacts carry no per-user labels.
       ...(isOrgContact ? {} : { label_ids: labelIds }),
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
       kind: kind as ContactPayload["kind"],
-      // An organization has no person name parts: the hidden fields are emptied.
+      // A structure uses the full name. Save clears the fields of a person.
       form_of_address: (isOrg ? "" : formOfAddress) as ContactPayload["form_of_address"],
       name_prefix: isOrg ? "" : namePrefix.trim(),
       given_name: isOrg ? "" : givenName.trim(),
@@ -370,8 +371,8 @@ export const ContactFormModal = ({
         <div className="contact-form__photo">
           <ContactAvatar
             name={displayedName || "?"}
-            givenName={isOrg ? "" : givenName}
-            familyName={isOrg ? "" : familyName}
+            givenName={givenName}
+            familyName={familyName}
             photo={photo}
             size="lg"
             organization={isOrg}

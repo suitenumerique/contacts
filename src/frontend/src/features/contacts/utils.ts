@@ -14,14 +14,14 @@ export const isOrganization = (contact: { kind?: string | null }) => contact.kin
 export const honorificOf = (
   t: TFunction,
   contact: { kind?: string | null; form_of_address?: string | null },
-) =>
-  isOrganization(contact)
-    ? ""
-    : contact.form_of_address === "mr"
-      ? t("contacts.form.honorifics.mr")
-      : contact.form_of_address === "ms"
-        ? t("contacts.form.honorifics.ms")
-        : "";
+) => {
+  if (isOrganization(contact)) return "";
+  return contact.form_of_address === "mr"
+    ? t("contacts.form.honorifics.mr")
+    : contact.form_of_address === "ms"
+      ? t("contacts.form.honorifics.ms")
+      : "";
+};
 
 /**
  * Whether a contact may join a group: a shared group only takes contacts

@@ -1,7 +1,7 @@
 /**
- * Initials avatar with a deterministic color per name, a building for an
- * organization, or the contact's photo when one is set (data: URI or https
- * URL).
+ * Avatar of a contact. A photo (data: URI or https URL) wins when set.
+ * Else the avatar shows a building for an organization, or the initials,
+ * on a color from the name. The xs size shows only the color.
  */
 
 import clsx from "clsx";
@@ -47,7 +47,7 @@ export const colorOf = (name: string) => {
 
 export type AvatarSize = "xs" | "sm" | "lg";
 
-const ICON_SIZES: Record<AvatarSize, number> = { xs: 0, sm: 14, lg: 32 };
+const ICON_SIZES: Record<Exclude<AvatarSize, "xs">, number> = { sm: 14, lg: 32 };
 
 interface ContactAvatarProps {
   name: string;
