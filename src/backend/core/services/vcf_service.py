@@ -594,7 +594,9 @@ def _read_kind(name, line, stated):
     """Read a KIND or X-ABShowAs line with a value we model.
 
     Return False for another line, or for a value we do not model: the
-    line is then kept as it is. Only the first line of each name counts.
+    line is then kept as it is. Only the first supported value of each
+    property counts. KIND and X-ADDRESSBOOKSERVER-KIND are the same
+    property. Their value wins over X-ABShowAs.
     """
     if name in _KIND_NAMES:
         name = "KIND"
@@ -753,7 +755,7 @@ def serialize_contact(contact):
         lines.append(f"UID:{contact.pk}")
     # An owned row's CATEGORIES are its labels, written above.
     skipped = {"CATEGORIES"} if contact.owner_id else set()
-    # Lines stored before these columns existed.
+    # A raw kind line could disagree with the kind column.
     if merged("kind"):
         skipped |= {"KIND", "X-ADDRESSBOOKSERVER-KIND", "X-ABSHOWAS"}
     lines += _unmodeled_lines(extra, skipped)
