@@ -42,8 +42,8 @@ from vobject.base import VObjectError
 from core.models import (
     HONORIFICS,
     NAME_PARTS,
+    WRITTEN_HONORIFICS,
     ContactKind,
-    FormOfAddress,
     compose_name,
 )
 from core.utils import decode_text
@@ -79,7 +79,6 @@ _PHOTO_MAGIC = (
     (b"GIF8", "gif"),
 )
 
-_HONORIFIC = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"}
 _KINDS = frozenset(ContactKind.values) - {""}
 
 FOLD_AT = 75  # octets, RFC 2426 section 2.6
@@ -300,7 +299,7 @@ def _encode(name, item):
         return f"{name}:{_escape(item)}"
     if name == "N":
         prefixes = (
-            _HONORIFIC.get(item["form_of_address"], ""),
+            WRITTEN_HONORIFICS.get(item["form_of_address"], ""),
             item["name_prefix"],
         )
         components = (

@@ -46,6 +46,7 @@ def test_the_name_has_its_full_form_and_its_parts():
     assert card["name"] == {
         "full": "Dr Ada King Lovelace",
         "components": [
+            {"kind": "title", "value": "Mme"},
             {"kind": "title", "value": "Dr"},
             {"kind": "given", "value": "Ada"},
             {"kind": "given2", "value": "King"},
@@ -54,7 +55,7 @@ def test_the_name_has_its_full_form_and_its_parts():
         ],
     }
     assert card["nicknames"] == {"k1": {"name": "Countess"}}
-    assert card["speakToAs"] == {"grammaticalGender": "feminine"}
+    assert card["numerique.gouv.fr:formOfAddress"] == "ms"
 
 
 def test_emails_are_keyed_with_contexts_labels_and_a_preferred_one():
@@ -105,7 +106,7 @@ def test_empty_properties_and_inline_photos_are_left_out():
 
     for absent in (
         "nicknames",
-        "speakToAs",
+        "numerique.gouv.fr:formOfAddress",
         "organizations",
         "titles",
         "media",

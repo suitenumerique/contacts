@@ -264,6 +264,9 @@ class FormOfAddress(models.TextChoices):
     UNSPECIFIED = "", "Not stated"
 
 
+# The honorific written for each form of address.
+WRITTEN_HONORIFICS = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"}
+
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased.
 HONORIFICS = {

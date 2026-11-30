@@ -11,6 +11,7 @@ import uuid
 from drf_spectacular.utils import PolymorphicProxySerializer
 from rest_framework import serializers
 
+from core.models import FormOfAddress
 from core.services import interactions, jscontact
 from core.services import search as search_service
 
@@ -58,14 +59,6 @@ class NicknameSerializer(serializers.Serializer):
     """A JSContact Nickname."""
 
     name = serializers.CharField()
-
-
-class SpeakToAsSerializer(serializers.Serializer):
-    """How to address the person."""
-
-    grammaticalGender = serializers.ChoiceField(  # JSContact's name
-        choices=sorted(set(jscontact.GRAMMATICAL_GENDERS.values()))
-    )
 
 
 class OrgUnitSerializer(serializers.Serializer):
@@ -136,7 +129,6 @@ class ContactCardSerializer(_CardSerializer):
             "nicknames": serializers.DictField(
                 child=NicknameSerializer(), required=False
             ),
-            "speakToAs": SpeakToAsSerializer(required=False),
             "emails": serializers.DictField(
                 child=EmailAddressSerializer(),
                 required=False,
@@ -155,6 +147,11 @@ class ContactCardSerializer(_CardSerializer):
 
     def vendor_fields(self):
         return {
+            "formOfAddress": serializers.ChoiceField(
+                choices=[value for value in FormOfAddress.values if value],
+                required=False,
+                help_text="mr (Monsieur) or ms (Madame). Absent when not stated.",
+            ),
             "isOrg": serializers.BooleanField(
                 help_text="In the organization's address book, not the user's own."
             ),
