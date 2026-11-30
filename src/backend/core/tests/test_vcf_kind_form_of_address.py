@@ -61,12 +61,32 @@ def test_a_card_with_no_kind_writes_no_kind_line():
 
 
 @pytest.mark.parametrize(
-    "prefix, form_of_address", [("M.", "mr"), ("Mme", "ms"), ("Mrs", "ms")]
+    "prefix, form_of_address",
+    [
+        ("M.", "mr"),
+        ("Mme", "ms"),
+        ("Mrs", "ms"),
+        ("Herr", "mr"),
+        ("Frau", "ms"),
+        ("De heer", "mr"),
+        ("Mevr.", "ms"),
+        ("Señora", "ms"),
+        ("Srta.", "ms"),
+        ("Sig.ra", "ms"),
+        ("Senhor", "mr"),
+    ],
 )
 def test_the_honorific_of_n_gives_the_form_of_address(prefix, form_of_address):
     (card,), _errors = parse_vcf(_card(f"N:Lovelace;Ada;;{prefix};"))
     assert card["form_of_address"] == form_of_address
     assert card["name_prefix"] == ""
+
+
+def test_fr_stays_a_name_prefix():
+    """Fr. is Frau in German and Father in English: it is not read."""
+    (card,), _errors = parse_vcf(_card("N:Brown;John;;Fr.;"))
+    assert card["form_of_address"] == ""
+    assert card["name_prefix"] == "Fr."
 
 
 def test_gramgender_does_not_give_a_form_of_address():

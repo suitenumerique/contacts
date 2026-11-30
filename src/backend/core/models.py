@@ -269,15 +269,43 @@ WRITTEN_HONORIFICS = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme
 
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased.
+# "Fr." is not read: it is Frau in German, and Father in English.
 HONORIFICS = {
-    **dict.fromkeys(("m", "m.", "mr", "mr.", "monsieur"), FormOfAddress.MR.value),
     **dict.fromkeys(
-        ("mme", "mme.", "mrs", "mrs.", "madame", "ms", "ms."), FormOfAddress.MS.value
+        (
+            *("m", "m.", "monsieur"),
+            *("mr", "mr."),
+            *("herr", "hr."),
+            *("dhr.", "de heer", "meneer", "mijnheer"),
+            *("sr.", "señor", "senor"),
+            *("sig.", "signor", "signore"),
+            "senhor",
+        ),
+        FormOfAddress.MR.value,
+    ),
+    **dict.fromkeys(
+        (
+            *("mme", "mme.", "madame"),
+            *("mrs", "mrs.", "ms", "ms."),
+            "frau",
+            *("mevr.", "mevrouw"),
+            *("sra.", "señora", "senora"),
+            *("sig.ra", "signora"),
+            "senhora",
+        ),
+        FormOfAddress.MS.value,
     ),
     # Mademoiselle is no longer used by administrations (circulaire du
-    # 21 février 2012): read as Madame.
+    # 21 février 2012). It and the other forms for an unmarried woman are
+    # read as Madame.
     **dict.fromkeys(
-        ("mlle", "mlle.", "melle", "mademoiselle", "miss"), FormOfAddress.MS.value
+        (
+            *("mlle", "mlle.", "melle", "mademoiselle"),
+            "miss",
+            *("srta.", "señorita", "senorita"),
+            *("sig.na", "signorina"),
+        ),
+        FormOfAddress.MS.value,
     ),
 }
 
