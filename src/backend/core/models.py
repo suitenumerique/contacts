@@ -273,18 +273,22 @@ FORM_OF_ADDRESS_ABBREVIATIONS = {
 }
 
 
-def form_of_address_abbreviation(form_of_address):
-    """The honorific of *form_of_address* in the language of the instance.
+def export_language():
+    """The language of the text that the exports write: en, fr or nl.
 
-    The language is LANGUAGE_CODE, not the language of the request. Thus all
-    users get the same card. An unknown language gives the French honorific.
-    An empty form of address gives an empty string.
+    It is the language of LANGUAGE_CODE, not the language of the request.
+    Thus all users get the same card. An unknown language gives French.
     """
     language = settings.LANGUAGE_CODE.split("-")[0].lower()
-    abbreviations = FORM_OF_ADDRESS_ABBREVIATIONS.get(
-        language, FORM_OF_ADDRESS_ABBREVIATIONS["fr"]
-    )
-    return abbreviations.get(form_of_address, "")
+    return language if language in FORM_OF_ADDRESS_ABBREVIATIONS else "fr"
+
+
+def form_of_address_abbreviation(form_of_address):
+    """The honorific of *form_of_address* in the export language.
+
+    An empty form of address gives an empty string.
+    """
+    return FORM_OF_ADDRESS_ABBREVIATIONS[export_language()].get(form_of_address, "")
 
 
 # Honorifics read as a form of address, from a vCard N prefix or a CSV

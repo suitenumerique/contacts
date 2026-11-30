@@ -27,7 +27,7 @@ from django.conf import settings
 from django.db.models import Max, OuterRef, Prefetch, Q, Subquery
 
 from core.enums import Scope
-from core.models import Contact, ContactGroup, ContactLabel
+from core.models import Contact, ContactGroup, ContactLabel, export_language
 from core.services.vcf_service import (
     card_uid,
     ref_uids,
@@ -259,6 +259,8 @@ def etag_for(card):
         if getattr(card, "overlay_of_id", None) and card.overlay_of is not None:
             stamps.append(card.overlay_of.updated_at)
         marker = ":".join(stamp.isoformat() for stamp in stamps if stamp)
+    # The card text depends on the export language, so the ETag does too.
+    marker += f":{export_language()}"
     digest = hashlib.sha256(f"{card.pk}:{marker}".encode()).hexdigest()[:32]
     return f'"{digest}"'
 
@@ -322,9 +324,11 @@ def render_card(user, book, card):
 
 # --- sync-collection -------------------------------------------------
 
-# ``urn:contacts:sync:<organization id>:<seq>``, where seq is a
+# ``urn:contacts:sync:<organization id>:<language>:<seq>``, where seq is a
 # change-journal number (see carddav.models). Journal numbers are counted
-# per organization, so the token names the organization it counts in.
+# per organization, so the token names the organization it counts in. The
+# card text depends on the export language. A token of another language is
+# refused, so the client syncs all the cards again.
 SYNC_TOKEN_PREFIX = "urn:contacts:sync:"  # noqa: S105  (a URN, not a secret)
 
 # A number over the journal's bigint column would make the delta query
@@ -334,19 +338,23 @@ MAX_SYNC_SEQ = 2**63 - 1
 
 def make_sync_token(user, seq):
     """The token standing for journal number *seq* in *user*'s organization."""
-    return f"{SYNC_TOKEN_PREFIX}{user.organization_id}:{seq}"
+    return f"{SYNC_TOKEN_PREFIX}{user.organization_id}:{export_language()}:{seq}"
 
 
 def parse_sync_token(user, token):
     """The journal number in *token*, or None when it is not usable here.
 
-    Refused: anything malformed, a token from another organization, and a
-    number this organization has not reached (it was not issued here).
+    Refused: anything malformed, a token from another organization or of
+    another export language, and a number this organization has not reached
+    (it was not issued here).
     """
     if not token or not token.startswith(SYNC_TOKEN_PREFIX):
         return None
-    organization_id, _, raw_seq = token[len(SYNC_TOKEN_PREFIX) :].rpartition(":")
-    if organization_id != str(user.organization_id):
+    fields = token[len(SYNC_TOKEN_PREFIX) :].split(":")
+    if len(fields) != 3:
+        return None
+    organization_id, language, raw_seq = fields
+    if (organization_id, language) != (str(user.organization_id), export_language()):
         return None
     try:
         seq = int(raw_seq)

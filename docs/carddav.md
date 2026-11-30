@@ -290,13 +290,18 @@ and flags it with a `507` response for the collection.
 ## Sync tokens
 
 ```
-urn:contacts:sync:<organization id>:<seq>
+urn:contacts:sync:<organization id>:<language>:<seq>
 ```
 
 `seq` is a number from the **change journal**; the ctag (`CS:getctag`) is
 the same value. It carries no clock: it only changes when the address book
 does. A token naming another organization, or a number the organization
 has not reached, is refused.
+
+`language` is the export language (`en`, `fr` or `nl`, from
+`LANGUAGE_CODE`). The card text depends on it, for example `M.` or `Mr`.
+The ETags depend on it too. When `LANGUAGE_CODE` changes, the server
+refuses the old tokens, and the clients sync all the cards again.
 
 ### The change journal
 

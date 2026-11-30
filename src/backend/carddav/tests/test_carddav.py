@@ -453,6 +453,20 @@ def test_etag_changes_when_contact_changes(auth, user):
     assert first != second
 
 
+def test_a_new_export_language_changes_the_card_and_its_etag(auth, user, settings):
+    contact = factories.ContactFactory(
+        owner=user, full_name="Ada", family_name="Lovelace", form_of_address="ms"
+    )
+    url = f"{PERSONAL}{contact.id}.vcf"
+    settings.LANGUAGE_CODE = "fr-fr"
+    french = get(auth, url)
+    settings.LANGUAGE_CODE = "en-us"
+    english = get(auth, url)
+    assert "\r\nN:Lovelace;;;Mme;\r\n" in french.content.decode()
+    assert "\r\nN:Lovelace;;;Ms;\r\n" in english.content.decode()
+    assert french["ETag"] != english["ETag"]
+
+
 def test_card_path_with_extra_segments_is_404(auth, user):
     contact = factories.ContactFactory(owner=user, full_name="Ada")
     assert get(auth, f"{PERSONAL}{contact.id}.vcf/extra").status_code == 404
@@ -751,6 +765,19 @@ def test_stale_sync_token_forces_resync(auth, user):
     # A full resync hands out a token the purge no longer invalidates.
     _full, fresh = sync(auth, PERSONAL)
     assert sync(auth, PERSONAL, fresh)[0].status_code == 207
+
+
+def test_a_new_export_language_forces_a_resync(auth, user, settings):
+    factories.ContactFactory(owner=user)
+    settings.LANGUAGE_CODE = "fr-fr"
+    _first, token = sync(auth, PERSONAL)
+    french_ctag = ctag(auth)
+    settings.LANGUAGE_CODE = "en-us"
+    assert ctag(auth) != french_ctag
+
+    response, _ = sync(auth, PERSONAL, token)
+    assert response.status_code == 403
+    assert conditions(response) == [D("valid-sync-token")]
 
 
 def test_a_colleagues_purge_keeps_my_token_valid(auth, user):

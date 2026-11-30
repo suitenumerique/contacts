@@ -13,12 +13,13 @@ property name, so parse -> serialize -> parse is stable:
   extra TYPE values, ADR components, a list of values in one N component,
   more ORG units) as a "shadow" line. Serialization writes the shadow back
   instead of rebuilding the line, as long as it still decodes to the
-  column's current value; once the column is edited it is ignored;
+  column's current value; once the column is edited it is ignored. The
+  form of address of a shadow N line is written in the export language;
 - later instances of a single-column property (a second ORG, NOTE, ...)
   verbatim, written back after the modeled lines.
 
 Mappings: FN <-> full_name; N <-> family_name, given_name, middle_name,
-form_of_address (``M.``/``Mme``) plus honorific_prefix, honorific_suffix; KIND or
+form_of_address (``M.``/``Mme`` in French) plus honorific_prefix, honorific_suffix; KIND or
 Apple's X-ABShowAs <-> kind; NICKNAME <-> nickname; ORG <-> company and
 department; PHOTO <-> photo; CATEGORIES <-> the owner's labels (parsed
 as ``label_names``). GRAMGENDER is not modeled: it does not give a form
@@ -30,6 +31,7 @@ its stored CATEGORIES lines are written back verbatim.
 
 import base64
 import binascii
+import copy
 import io
 import logging
 import re
@@ -267,6 +269,31 @@ def _decode_n(value):
         "honorific_prefix": " ".join(prefixes),
         "honorific_suffix": " ".join(_values(suffix)),
     }
+
+
+def _localized(name, line):
+    """*line* with its form of address in the export language.
+
+    In an N line, the first form of address alias of the prefix becomes the
+    honorific of the export language. The other text of the line does not
+    change. Other lines do not change.
+    """
+    if name != "N":
+        return line
+    parts = _split(line.value, ";")
+    if len(parts) < 4:
+        return line
+    items = _split(parts[3], ",")
+    for index, item in enumerate(items):
+        if code := FORM_OF_ADDRESS_ALIASES.get(_unescape(item).strip().lower()):
+            items[index] = _escape(form_of_address_abbreviation(code))
+            break
+    else:
+        return line
+    parts[3] = ",".join(items)
+    localized = copy.copy(line)
+    localized.value = ";".join(parts)
+    return localized
 
 
 def _decode(name, line):  # pylint: disable=too-many-return-statements
@@ -665,7 +692,11 @@ def _parse_card(lines):
             used = bool(value)
             fields[_TEXT.get(name, "photo")] = value
         # Only a line serialization will write again can be a shadow.
-        if used and name in _SHADOWED and _raw(line) != _encode(name, value):
+        if (
+            used
+            and name in _SHADOWED
+            and _raw(_localized(name, line)) != _encode(name, value)
+        ):
             extra.setdefault(name, []).append(_raw(line))
 
     fields["kind"] = stated.get("KIND") or stated.get("X-ABSHOWAS", "")
@@ -726,7 +757,7 @@ def serialize_contact(contact):
         for line in shadows[name]:
             if _decode(name, line) == item:
                 shadows[name].remove(line)
-                lines.append(_raw(line))
+                lines.append(_raw(_localized(name, line)))
                 return
         lines.append(_encode(name, item))
 
