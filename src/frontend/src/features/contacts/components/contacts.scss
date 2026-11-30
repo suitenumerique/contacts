@@ -461,8 +461,8 @@ $radius: 4px;
   display: inline-flex;
   flex-shrink: 0;
 
-  // The badge center sits on the circle at 45 degrees:
-  // offset = 0.293 * avatar radius - badge radius.
+  // The badge center sits 1px outside the circle, at 45 degrees:
+  // offset = 0.293 * avatar radius - badge radius - 1px.
   &__badge {
     position: absolute;
     display: inline-flex;
@@ -476,8 +476,8 @@ $radius: 4px;
     box-shadow: 0 0 0 1.5px var(--c--contextuals--background--surface--primary);
 
     &--sm {
-      right: -1.5px;
-      bottom: -1.5px;
+      right: -2.5px;
+      bottom: -2.5px;
       width: 10px;
       height: 10px;
       border: none;
@@ -485,8 +485,8 @@ $radius: 4px;
     }
 
     &--lg {
-      right: -2.6px;
-      bottom: -2.6px;
+      right: -3.6px;
+      bottom: -3.6px;
       width: 24px;
       height: 24px;
     }
