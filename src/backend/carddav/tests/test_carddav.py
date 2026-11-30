@@ -18,6 +18,7 @@ import pytest
 
 from core import factories, models
 from core.enums import ChannelScope
+from core.services import vcf_service
 from core.services.vcf_service import parse_vcf
 
 from carddav import storage, views
@@ -778,6 +779,36 @@ def test_a_new_export_language_forces_a_resync(auth, user, settings):
     response, _ = sync(auth, PERSONAL, token)
     assert response.status_code == 403
     assert conditions(response) == [D("valid-sync-token")]
+
+
+def test_a_new_card_format_version_changes_etags_and_forces_a_resync(
+    auth, user, monkeypatch
+):
+    contact = factories.ContactFactory(owner=user)
+    url = f"{PERSONAL}{contact.id}.vcf"
+    etag = get(auth, url)["ETag"]
+    _first, token = sync(auth, PERSONAL)
+    monkeypatch.setattr(vcf_service, "CARD_FORMAT_VERSION", 2)
+
+    assert get(auth, url)["ETag"] != etag
+    response, _ = sync(auth, PERSONAL, token)
+    assert response.status_code == 403
+    assert conditions(response) == [D("valid-sync-token")]
+
+
+@pytest.mark.parametrize("language", ["fr", "fr-FR", "de-de"])
+def test_a_language_with_the_same_text_keeps_etags_and_tokens(
+    auth, user, settings, language
+):
+    contact = factories.ContactFactory(owner=user)
+    url = f"{PERSONAL}{contact.id}.vcf"
+    settings.LANGUAGE_CODE = "fr-fr"
+    etag = get(auth, url)["ETag"]
+    _first, token = sync(auth, PERSONAL)
+    settings.LANGUAGE_CODE = language
+
+    assert get(auth, url)["ETag"] == etag
+    assert sync(auth, PERSONAL, token)[0].status_code == 207
 
 
 def test_a_colleagues_purge_keeps_my_token_valid(auth, user):

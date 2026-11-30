@@ -44,6 +44,7 @@ from core.models import (
     NAME_PARTS,
     ContactKind,
     compose_name,
+    export_language,
     form_of_address_abbreviation,
 )
 from core.utils import decode_text
@@ -82,6 +83,20 @@ _PHOTO_MAGIC = (
 _KINDS = frozenset(ContactKind.values) - {""}
 
 FOLD_AT = 75  # octets, RFC 2426 section 2.6
+
+# The version of the vCard text of the contact and group cards. Increase it
+# when the text of an unchanged card changes. Then the CardDAV ETags and
+# sync tokens change, and the clients download all the cards again.
+CARD_FORMAT_VERSION = 1
+
+
+def card_format():
+    """The version of the card text, such as ``1.fr``.
+
+    It holds CARD_FORMAT_VERSION and the export language. Two settings that
+    give the same text, such as ``fr`` and ``fr-fr``, give the same value.
+    """
+    return f"{CARD_FORMAT_VERSION}.{export_language()}"
 
 
 class InvalidVCardError(ValueError):
