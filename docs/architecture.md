@@ -45,7 +45,7 @@ recently the user picked them.
 | ------------------------- | ------- |
 | `Organization`            | Tenant; `external_id` from a configurable OIDC claim (`siret`) or the email domain, see [organizations.md](organizations.md). |
 | `User`                    | OIDC-provisioned account, belongs to one organization. |
-| `Contact`                 | vCard-ish card. `scope` says whose it is: `personal` (its `owner`'s) or `organization` (the organization's curated address book, no `owner`; a database constraint ties the two). Who sees a row is `Contact.objects.visible_to(user)`, who writes it `Contact.is_writable`: its owner, or for an organization row the organization's administrators (`is_admin`); a row from a `source` is read-only. `created_by` / `updated_by` record who wrote it. `overlay_of` + `overridden_fields` hold a user's local **overlay** merged on top of a contact they cannot edit (created via `POST /contacts/{id}/fork/`); deleting that contact for good detaches the overlays into personal contacts. Multi-valued props (emails, phones, ...) are JSONB `{type, value}` lists; unmodeled vCard props survive in `vcard_extra`. Names follow vCard: `full_name` is `FN` (the only name required, filled from the parts when blank), the `N` parts and `nickname` are optional; the list is sorted by family name, or by full name when there is none. `kind` is `individual`, `org` or empty (not stated, shown as a person). `form_of_address` is `mr` (Monsieur), `ms` (Madame) or empty (not stated). It is not a gender. Other titles, such as Dr, go in `name_prefix`. |
+| `Contact`                 | vCard-ish card. `scope` says whose it is: `personal` (its `owner`'s) or `organization` (the organization's curated address book, no `owner`; a database constraint ties the two). Who sees a row is `Contact.objects.visible_to(user)`, who writes it `Contact.is_writable`: its owner, or for an organization row the organization's administrators (`is_admin`); a row from a `source` is read-only. `created_by` / `updated_by` record who wrote it. `overlay_of` + `overridden_fields` hold a user's local **overlay** merged on top of a contact they cannot edit (created via `POST /contacts/{id}/fork/`); deleting that contact for good detaches the overlays into personal contacts. Multi-valued props (emails, phones, ...) are JSONB `{type, value}` lists; unmodeled vCard props survive in `vcard_extra`. Names follow vCard: `full_name` is `FN` (the only name required, filled from the parts when blank), the `N` parts and `nickname` are optional; the list is sorted by family name, or by full name when there is none. |
 | `ContactLabel`            | Per-user colored labels (libellés); a predefined set is seeded when the user is created. |
 | `ContactGroup` (+membership) | Named sets of contacts, scoped like contacts. A personal group is its owner's; an organization group is visible to the whole organization and edited by its administrators (`is_admin`, see [entitlements.md](entitlements.md)), and only holds contacts the whole organization sees; one from a `source` is read-only. Groups are never overlaid. |
 | `Channel`                 | Service API keys, see [channels.md](channels.md): how services and CardDAV clients authenticate to this app. |
@@ -92,11 +92,13 @@ The REST paths on this page are relative to `/api/v1.0/`.
   be overlaid: `POST /contacts/{id}/fork/` creates a personal overlay
   storing only the fields the user changed, so untouched fields keep
   tracking the original.
-- **Trash (corbeille)**: the first `DELETE /contacts/{id}/` sets
-  `deleted_at`, `GET /contacts/?trash=true` lists the user's trashed rows
-  (plus the organization's, for an administrator),
-  `POST /contacts/{id}/restore/` brings one back, a second `DELETE` is
-  permanent. `GET /contacts/{id}/` gives the `deleted_at` of a trashed
+- **Trash (corbeille)**: `DELETE /contacts/{id}/` sets `deleted_at`,
+  `GET /contacts/?trash=true` lists the user's trashed rows (plus the
+  organization's, for an administrator), `POST /contacts/{id}/restore/`
+  brings one back. `DELETE /contacts/{id}/?permanent=true` deletes a
+  trashed contact permanently. On a live contact, it returns 400. A
+  `DELETE` without `permanent` on a trashed contact changes nothing.
+  `GET /contacts/{id}/` gives the `deleted_at` of a trashed
   contact. The rows of a list do not have this field.
   `PATCH` and `PUT` reject updates to a trashed contact (400) until it is
   restored. `purge_trashed_contacts` hard-deletes rows trashed for longer

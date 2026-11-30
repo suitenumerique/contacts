@@ -257,13 +257,6 @@ of one-column
 properties (a second `ORG`, `NOTE`...). See `core/services/vcf_service.py`
 for the mapping.
 
-The kind of a contact is written as `KIND` (`individual` or `org`). An
-organization card also gets `X-ABShowAs:COMPANY`, which Apple devices read.
-The import reads both. The form of address is written as `M.` or `Mme`
-in the `N` prefix. The import reads it from these honorifics (`M.`, `Mme`,
-`Mr`, `Mrs`...). The app does not model `GRAMGENDER` (RFC 9554): it keeps
-the line as it is and does not read a form of address from it.
-
 A card is served without the characters that XML 1.0 does not allow, such
 as a vertical tab. The stored data keeps these characters.
 
