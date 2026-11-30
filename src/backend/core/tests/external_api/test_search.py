@@ -169,6 +169,41 @@ def test_an_overlay_stands_for_the_contact_it_covers(api, user):
     ]
 
 
+def test_the_grammatical_gender_comes_from_gramgender_else_the_form(api, user):
+    """A stated GRAMGENDER gives the gender; an overlay shows its parent's."""
+    contact(
+        user,
+        full_name="Alex Mine",
+        form_of_address="ms",
+        vcard_extra={"GRAMGENDER": ["GRAMGENDER:neuter"]},
+    )
+    contact(org=user.organization, full_name="Alex Shared", form_of_address="mr")
+    synced = contact(
+        org=user.organization,
+        full_name="Alex Synced",
+        vcard_extra={"GRAMGENDER": ["GRAMGENDER:common"]},
+        source="ldap",
+        external_id="cn=alex",
+    )
+    models.Contact(
+        owner=user,
+        organization=user.organization,
+        overlay_of=synced,
+        form_of_address="ms",
+        overridden_fields=["form_of_address"],
+    ).save()
+
+    rows = api.get(URL, {"q": "alex"}).json()["results"]
+
+    assert sorted(
+        (card_name(row), row["speakToAs"]["grammaticalGender"]) for row in rows
+    ) == [
+        ("Alex Mine", "neuter"),
+        ("Alex Shared", "masculine"),
+        ("Alex Synced", "common"),
+    ]
+
+
 def test_contacts_without_email_are_left_out(api, user):
     """Contacts without email are left out."""
     contact(user, full_name="Paul with", emails=("paul@example.org",))

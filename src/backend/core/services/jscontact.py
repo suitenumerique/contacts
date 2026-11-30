@@ -19,7 +19,8 @@ Conformance notes:
 from django.conf import settings
 
 from core.enums import Scope
-from core.models import WRITTEN_HONORIFICS
+from core.models import WRITTEN_HONORIFICS, FormOfAddress
+from core.services.vcf_service import stated_grammatical_gender
 
 VERSION = "1.0"
 
@@ -40,6 +41,13 @@ _NAME_COMPONENTS = (
     ("family_name", "surname"),
     ("name_suffix", "credential"),
 )
+
+# The grammatical gender of a form of address, when no GRAMGENDER states
+# one. A form of address with no entry gives no gender.
+_FORM_GENDERS = {
+    FormOfAddress.MR.value: "masculine",
+    FormOfAddress.MS.value: "feminine",
+}
 
 
 def vendor(name):
@@ -82,6 +90,16 @@ def _emails(items):
     return emails
 
 
+def _gramgender_lines(contact):
+    """The stored GRAMGENDER lines of *contact* (merged, for an overlay).
+
+    A row loaded without vcard_extra carries them as ``gramgender_lines``.
+    """
+    if hasattr(contact, "gramgender_lines"):
+        return contact.gramgender_lines
+    return (contact.merged_value("vcard_extra") or {}).get("GRAMGENDER")
+
+
 def contact_card(contact):
     """*contact* as a JSContact card (merged, for an overlay)."""
     value = contact.merged_value
@@ -103,6 +121,11 @@ def contact_card(contact):
 
     if nickname := value("nickname"):
         card["nicknames"] = {"k1": {"name": nickname}}
+    gender = stated_grammatical_gender(_gramgender_lines(contact))
+    if not gender:
+        gender = _FORM_GENDERS.get(form_of_address)
+    if gender:
+        card["speakToAs"] = {"grammaticalGender": gender}
     if emails := _emails(value("emails")):
         card["emails"] = emails
 

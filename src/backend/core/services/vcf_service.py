@@ -80,6 +80,16 @@ _PHOTO_MAGIC = (
 )
 
 _KINDS = frozenset(ContactKind.values) - {""}
+# Values of GRAMGENDER (RFC 9554, 4.2), also those of JSContact's
+# grammaticalGender.
+GRAMMATICAL_GENDERS = (
+    "animate",
+    "common",
+    "feminine",
+    "inanimate",
+    "masculine",
+    "neuter",
+)
 
 FOLD_AT = 75  # octets, RFC 2426 section 2.6
 
@@ -514,6 +524,17 @@ def stored_uid(extra):
         line = _line_from_text("UID", text)
         if line is not None and (uid := _unescape(line.value).strip()):
             return uid
+    return ""
+
+
+def stated_grammatical_gender(lines):
+    """The first known grammatical gender in stored GRAMGENDER lines, or ""."""
+    for text in lines or []:
+        line = _line_from_text("GRAMGENDER", text)
+        if line is None:
+            continue
+        if (gender := _unescape(line.value).strip().lower()) in GRAMMATICAL_GENDERS:
+            return gender
     return ""
 
 

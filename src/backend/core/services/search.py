@@ -32,7 +32,17 @@ company is "Mairie de Brigny".
 
 from dataclasses import dataclass
 
-from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models import (
+    Case,
+    Count,
+    F,
+    JSONField,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
 from django.db.models.functions import Coalesce, Lower
 
 from core import models
@@ -139,6 +149,10 @@ CONTACT_FIELDS = (
     "photo",
     "sort_key",
 )
+# The stored GRAMGENDER lines of a card, read without the rest of
+# vcard_extra. An overlay shows the lines of its parent.
+_GRAMGENDER_LINES = F("vcard_extra__GRAMGENDER")
+_PARENT_GRAMGENDER_LINES = F("overlay_of__vcard_extra__GRAMGENDER")
 GROUP_FIELDS = ("id", "organization_id", "owner_id", "scope", "source", "name", "email")
 
 
@@ -159,12 +173,20 @@ def contact_books(user):
         .filter(_has_email(personal=True))
         .select_related("overlay_of")
         .only(*CONTACT_FIELDS, *(f"overlay_of__{field}" for field in CONTACT_FIELDS))
+        .annotate(
+            gramgender_lines=Case(
+                When(overlay_of__isnull=True, then=_GRAMGENDER_LINES),
+                default=_PARENT_GRAMGENDER_LINES,
+                output_field=JSONField(),
+            )
+        )
     )
     organization = (
         rows.filter(scope=Scope.ORGANIZATION, owner__isnull=True)
         .exclude(overlays__owner=user)
         .filter(_has_email(personal=False))
         .only(*CONTACT_FIELDS)
+        .annotate(gramgender_lines=_GRAMGENDER_LINES)
     )
     return personal, organization
 

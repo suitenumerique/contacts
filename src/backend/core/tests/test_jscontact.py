@@ -56,6 +56,46 @@ def test_the_name_has_its_full_form_and_its_parts():
     }
     assert card["nicknames"] == {"k1": {"name": "Countess"}}
     assert card["numerique.gouv.fr:formOfAddress"] == "ms"
+    assert card["speakToAs"] == {"grammaticalGender": "feminine"}
+
+
+def test_a_stated_gramgender_wins_over_the_form_of_address():
+    """GRAMGENDER gives the grammatical gender, whatever the form of address."""
+    contact = _contact(
+        full_name="Ada",
+        form_of_address="ms",
+        vcard_extra={"GRAMGENDER": ["GRAMGENDER:NEUTER"]},
+    )
+
+    card = jscontact.contact_card(contact)
+
+    assert card["speakToAs"] == {"grammaticalGender": "neuter"}
+    assert card["numerique.gouv.fr:formOfAddress"] == "ms"
+
+
+def test_an_unknown_gramgender_gives_way_to_the_form_of_address():
+    """A GRAMGENDER value outside RFC 9554 is not written."""
+    contact = _contact(
+        full_name="Ada",
+        form_of_address="mr",
+        vcard_extra={"GRAMGENDER": ["GRAMGENDER:x-other"]},
+    )
+
+    card = jscontact.contact_card(contact)
+
+    assert card["speakToAs"] == {"grammaticalGender": "masculine"}
+
+
+def test_a_gramgender_alone_gives_the_grammatical_gender():
+    """With no form of address, GRAMGENDER still gives the gender."""
+    contact = _contact(
+        full_name="Ada", vcard_extra={"GRAMGENDER": ["GRAMGENDER:common"]}
+    )
+
+    card = jscontact.contact_card(contact)
+
+    assert card["speakToAs"] == {"grammaticalGender": "common"}
+    assert "numerique.gouv.fr:formOfAddress" not in card
 
 
 def test_emails_are_keyed_with_contexts_labels_and_a_preferred_one():
@@ -107,6 +147,7 @@ def test_empty_properties_and_inline_photos_are_left_out():
     for absent in (
         "nicknames",
         "numerique.gouv.fr:formOfAddress",
+        "speakToAs",
         "organizations",
         "titles",
         "media",
