@@ -47,7 +47,7 @@ export const colorOf = (name: string) => {
 
 export type AvatarSize = "xs" | "sm" | "lg";
 
-const BADGE_ICON_SIZES: Record<Exclude<AvatarSize, "xs">, number> = { sm: 8, lg: 14 };
+const BADGE_ICON_SIZES: Record<Exclude<AvatarSize, "xs">, number> = { sm: 7, lg: 14 };
 
 interface ContactAvatarProps {
   name: string;

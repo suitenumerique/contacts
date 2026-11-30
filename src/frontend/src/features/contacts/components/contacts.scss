@@ -476,10 +476,12 @@ $radius: 4px;
     box-shadow: 0 0 0 1.5px var(--c--contextuals--background--surface--primary);
 
     &--sm {
-      right: -2.5px;
-      bottom: -2.5px;
-      width: 12px;
-      height: 12px;
+      right: -1.5px;
+      bottom: -1.5px;
+      width: 10px;
+      height: 10px;
+      border: none;
+      box-shadow: 0 0 0 1px var(--c--contextuals--background--surface--primary);
     }
 
     &--lg {
