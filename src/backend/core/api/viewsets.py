@@ -280,7 +280,8 @@ class ActingUserMixin:
                 bool,
                 description=(
                     "Delete a contact in the trash permanently. Without it, a "
-                    "delete moves the contact to the trash."
+                    "delete moves the contact to the trash. An overlay is "
+                    "always deleted at once, with or without this flag."
                 ),
             ),
         ]
@@ -383,15 +384,15 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
     def _lock(contact):
         """Read the contact again and lock its row until the transaction ends.
 
-        The row that ``get_object`` read can be stale. A concurrent delete or
-        restore of the same contact waits for the lock.
+        Call it inside a transaction. The row that ``get_object`` read can be
+        stale. A concurrent delete or restore of the same contact waits for
+        the lock.
         """
-        locked = (
-            models.Contact.objects.select_for_update().filter(pk=contact.pk).first()
+        return _get_or_404(
+            models.Contact.objects.select_for_update(),
+            contact.pk,
+            "Contact not found.",
         )
-        if locked is None:
-            raise drf_exceptions.NotFound("Contact not found.")
-        return locked
 
     def _serialize(self, contact):
         return serializers.ContactSerializer(

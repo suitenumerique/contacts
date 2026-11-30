@@ -6,7 +6,7 @@
 
 export type ContactsDestroyParams = {
   /**
-   * Delete a contact in the trash permanently. Without it, a delete moves the contact to the trash.
+   * Delete a contact in the trash permanently. Without it, a delete moves the contact to the trash. An overlay is always deleted at once, with or without this flag.
    */
   permanent?: boolean;
 };

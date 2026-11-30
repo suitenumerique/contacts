@@ -118,7 +118,10 @@ def test_restore_waits_for_a_permanent_delete(monkeypatch):
 
 @pytest.mark.django_db(transaction=True)
 def test_restore_returns_the_contact_before_a_delete_can_remove_it(monkeypatch):
-    """A delete that starts during a restore waits until the restore responds."""
+    """A delete that starts during a restore waits.
+
+    It continues when the restore has serialized the contact.
+    """
     user = factories.UserFactory()
     contact = factories.ContactFactory(owner=user, deleted_at=timezone.now())
     url = f"{CONTACTS_URL}{contact.id}/"
