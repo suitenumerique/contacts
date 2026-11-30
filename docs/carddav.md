@@ -298,10 +298,8 @@ the same value. It carries no clock: it only changes when the address book
 does. A token naming another organization, or a number the organization
 has not reached, is refused.
 
-`language` is the export language (`en`, `fr` or `nl`, from
-`LANGUAGE_CODE`). The card text depends on it, for example `M.` or `Mr`.
-The ETags depend on it too. When `LANGUAGE_CODE` changes, the server
-refuses the old tokens, and the clients sync all the cards again.
+`language` comes from `LANGUAGE_CODE`, which changes the card text. When
+it changes, the old tokens are refused and the clients sync again.
 
 ### The change journal
 

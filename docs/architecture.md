@@ -128,11 +128,8 @@ The REST paths on this page are relative to `/api/v1.0/`.
   contacts. An import into the organization's address book drops the labels
   and the star. Export via
   `GET /contacts/export-vcf/` or `export-csv/` (`core/services/csv_service.py`
-  documents the CSV columns). The vCard, CardDAV and JSContact exports
-  write their text, such as `M.` or `Mme`, in the language of
-  `LANGUAGE_CODE` (`en`, `fr` or `nl`), also in the name lines kept from an
-  import. The language of the user does not change a card. A change of
-  `LANGUAGE_CODE` makes the CardDAV clients sync all the cards again.
+  documents the CSV columns). The exports write the form of address
+  (`M.`, `Mr`) in the language of `LANGUAGE_CODE`, not of the user.
 
 ## Scheduled jobs
 
