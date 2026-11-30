@@ -5,6 +5,7 @@ import { deleteModalPrefix } from "../components/contact-detail/DeleteContactMod
 import { filtersFromSearch, parseContactsSearch } from "../navigation";
 import {
   honorificOf,
+  personNameAfterStructure,
   composedNameOf,
   contactMatches,
   sectionLetterOf,
@@ -179,5 +180,30 @@ describe("deleteModalPrefix", () => {
   it("uses the revert wording for overlays and trash wording otherwise", () => {
     expect(deleteModalPrefix({ overlay_of: "abc" })).toBe("contacts.revertModal");
     expect(deleteModalPrefix({ overlay_of: null })).toBe("contacts.deleteModal");
+  });
+});
+
+describe("personNameAfterStructure", () => {
+  it("restores the person name when the structure name did not change", () => {
+    const before = { fullName: "", isFullNameCustom: false, structureName: "Ada Lovelace" };
+    expect(personNameAfterStructure("Ada Lovelace", before)).toEqual({
+      fullName: "",
+      isFullNameCustom: false,
+    });
+  });
+
+  it("keeps an edited structure name as a written name", () => {
+    const before = { fullName: "", isFullNameCustom: false, structureName: "Ada Lovelace" };
+    expect(personNameAfterStructure("Lovelace SA", before)).toEqual({
+      fullName: "Lovelace SA",
+      isFullNameCustom: true,
+    });
+  });
+
+  it("keeps the name of a contact that was a structure when the form opened", () => {
+    expect(personNameAfterStructure("Service de Brigny", null)).toEqual({
+      fullName: "Service de Brigny",
+      isFullNameCustom: true,
+    });
   });
 });

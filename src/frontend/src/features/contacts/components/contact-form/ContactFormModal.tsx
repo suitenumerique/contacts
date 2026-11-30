@@ -28,7 +28,12 @@ import {
   useLabels,
   useUpdateContact,
 } from "../../hooks/useContactsQueries";
-import { composedNameOf, isOrganization } from "../../utils";
+import {
+  composedNameOf,
+  isOrganization,
+  personNameAfterStructure,
+  type FormName,
+} from "../../utils";
 import { ContactAvatar } from "../avatar/ContactAvatar";
 import type { Contact, ContactPayload, TypedValue } from "../../types";
 
@@ -223,29 +228,22 @@ export const ContactFormModal = ({
     ? fullName.trim()
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
-  // The name state of the person when the user selects a structure. It comes
-  // back when the user selects a person again and the structure name still
-  // matches the name copied on the switch.
-  const [personName, setPersonName] = useState<{
-    fullName: string;
-    isFullNameCustom: boolean;
-    orgName: string;
-  } | null>(null);
+  // The name state of the person when the user selects a structure.
+  const [personName, setPersonName] = useState<(FormName & { structureName: string }) | null>(null);
 
   const chooseKind = (organization: boolean) => {
     if (organization === isOrg) return;
     if (organization) {
       // Keep the name the user sees as the organization's name.
-      setPersonName({ fullName, isFullNameCustom, orgName: displayedName });
+      setPersonName({ fullName, isFullNameCustom, structureName: displayedName });
       setFullName(displayedName);
       setIsFullNameCustom(true);
       setKind("org");
       return;
     }
-    if (personName && personName.orgName === fullName) {
-      setFullName(personName.fullName);
-      setIsFullNameCustom(personName.isFullNameCustom);
-    }
+    const name = personNameAfterStructure(fullName, personName);
+    setFullName(name.fullName);
+    setIsFullNameCustom(name.isFullNameCustom);
     setPersonName(null);
     // An empty kind already reads as a person: state it only on a change.
     setKind(initial.kind === "org" ? "individual" : (initial.kind ?? ""));
@@ -294,14 +292,15 @@ export const ContactFormModal = ({
       ...(isOrgContact ? {} : { label_ids: labelIds }),
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
       kind: kind as ContactPayload["kind"],
-      // A structure uses the full name. Save clears the fields of a person.
+      // A structure uses the full name. Save clears the name parts of a
+      // person, but keeps the nickname (an acronym, for example).
       form_of_address: (isOrg ? "" : formOfAddress) as ContactPayload["form_of_address"],
       name_prefix: isOrg ? "" : namePrefix.trim(),
       given_name: isOrg ? "" : givenName.trim(),
       middle_name: isOrg ? "" : middleName.trim(),
       family_name: isOrg ? "" : familyName.trim(),
       name_suffix: isOrg ? "" : nameSuffix.trim(),
-      nickname: isOrg ? "" : nickname.trim(),
+      nickname: nickname.trim(),
       full_name: displayedName,
       company: company.trim(),
       department: department.trim(),
