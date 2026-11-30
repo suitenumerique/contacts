@@ -42,9 +42,9 @@ from vobject.base import VObjectError
 from core.models import (
     FORM_OF_ADDRESS_ALIASES,
     NAME_PARTS,
-    FRENCH_FORM_OF_ADDRESS_ABBREVIATIONS,
     ContactKind,
     compose_name,
+    form_of_address_abbreviation,
 )
 from core.utils import decode_text
 from core.validators import validate_photo
@@ -300,7 +300,7 @@ def _encode(name, item):
         return f"{name}:{_escape(item)}"
     if name == "N":
         prefixes = (
-            FRENCH_FORM_OF_ADDRESS_ABBREVIATIONS.get(item["form_of_address"], ""),
+            form_of_address_abbreviation(item["form_of_address"]),
             item["honorific_prefix"],
         )
         components = (
