@@ -252,38 +252,29 @@ class ContactKind(models.TextChoices):
     UNSPECIFIED = "", "Not stated"
 
 
-class GrammaticalGender(models.TextChoices):
-    """Grammatical gender to address a contact with (RFC 9553, 2.2.4).
+class FormOfAddress(models.TextChoices):
+    """Form of address used before a contact's name, such as "Madame".
 
-    It selects the form of salutations, such as "Madame" or "Monsieur" in
-    French. Empty means not stated. ``neuter`` is a grammatical gender and
-    does not mean "not stated".
+    Empty means not stated. It is not a gender: map it to one only where a
+    format asks for a gender.
     """
 
-    ANIMATE = "animate", "Animate"
-    COMMON = "common", "Common"
-    FEMININE = "feminine", "Feminine"
-    INANIMATE = "inanimate", "Inanimate"
-    MASCULINE = "masculine", "Masculine"
-    NEUTER = "neuter", "Neuter"
+    MR = "mr", "Monsieur"
+    MS = "ms", "Madame"
     UNSPECIFIED = "", "Not stated"
 
 
-# Honorifics read as a grammatical gender, from a vCard N prefix or a CSV
+# Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased.
-HONORIFIC_GENDERS = {
+HONORIFICS = {
+    **dict.fromkeys(("m", "m.", "mr", "mr.", "monsieur"), FormOfAddress.MR.value),
     **dict.fromkeys(
-        ("m", "m.", "mr", "mr.", "monsieur"), GrammaticalGender.MASCULINE.value
-    ),
-    **dict.fromkeys(
-        ("mme", "mme.", "mrs", "mrs.", "madame", "ms", "ms."),
-        GrammaticalGender.FEMININE.value,
+        ("mme", "mme.", "mrs", "mrs.", "madame", "ms", "ms."), FormOfAddress.MS.value
     ),
     # Mademoiselle is no longer used by administrations (circulaire du
     # 21 février 2012): read as Madame.
     **dict.fromkeys(
-        ("mlle", "mlle.", "melle", "mademoiselle", "miss"),
-        GrammaticalGender.FEMININE.value,
+        ("mlle", "mlle.", "melle", "mademoiselle", "miss"), FormOfAddress.MS.value
     ),
 }
 
@@ -392,8 +383,8 @@ class Contact(BaseModel):
     kind = models.CharField(
         max_length=16, choices=ContactKind.choices, blank=True, default=""
     )
-    grammatical_gender = models.CharField(
-        max_length=16, choices=GrammaticalGender.choices, blank=True, default=""
+    form_of_address = models.CharField(
+        max_length=16, choices=FormOfAddress.choices, blank=True, default=""
     )
     # Names follow vCard: ``full_name`` is FN, the name as displayed, and
     # the other parts are the optional N components, plus NICKNAME. Only a
@@ -551,7 +542,7 @@ class Contact(BaseModel):
     # else on the row is provenance/bookkeeping, not user-facing content).
     OVERLAYABLE_FIELDS = (
         "kind",
-        "grammatical_gender",
+        "form_of_address",
         "full_name",
         "name_prefix",
         "given_name",

@@ -149,16 +149,11 @@ describe("honorificOf", () => {
   // A t() stub that echoes the key, so we assert the key lookup itself.
   const t = ((key: string) => key) as TFunction;
 
-  it("maps genders to the translated honorific keys", () => {
-    expect(honorificOf(t, { grammatical_gender: "masculine" })).toBe(
-      "contacts.form.grammaticalGenders.masculine",
-    );
-    expect(honorificOf(t, { grammatical_gender: "feminine" })).toBe(
-      "contacts.form.grammaticalGenders.feminine",
-    );
-    expect(honorificOf(t, { grammatical_gender: "neuter" })).toBe("");
-    expect(honorificOf(t, { kind: "org", grammatical_gender: "feminine" })).toBe("");
-    expect(honorificOf(t, { grammatical_gender: "" })).toBe("");
+  it("maps forms of address to the translated honorific keys", () => {
+    expect(honorificOf(t, { form_of_address: "mr" })).toBe("contacts.form.honorifics.mr");
+    expect(honorificOf(t, { form_of_address: "ms" })).toBe("contacts.form.honorifics.ms");
+    expect(honorificOf(t, { kind: "org", form_of_address: "ms" })).toBe("");
+    expect(honorificOf(t, { form_of_address: "" })).toBe("");
     expect(honorificOf(t, {})).toBe("");
   });
 });

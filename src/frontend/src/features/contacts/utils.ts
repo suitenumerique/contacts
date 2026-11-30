@@ -8,19 +8,19 @@ import type { TFunction } from "i18next";
 export const isOrganization = (contact: { kind?: string | null }) => contact.kind === "org";
 
 /**
- * Localized honorific ("Mr" / "M." / "Dhr.") for the grammatical gender of
- * a contact. Only the masculine and feminine genders have one.
+ * Localized honorific ("Mr" / "M." / "Dhr.") for the form of address of a
+ * person. An organization has none.
  */
 export const honorificOf = (
   t: TFunction,
-  contact: { kind?: string | null; grammatical_gender?: string | null },
+  contact: { kind?: string | null; form_of_address?: string | null },
 ) =>
   isOrganization(contact)
     ? ""
-    : contact.grammatical_gender === "masculine"
-      ? t("contacts.form.grammaticalGenders.masculine")
-      : contact.grammatical_gender === "feminine"
-        ? t("contacts.form.grammaticalGenders.feminine")
+    : contact.form_of_address === "mr"
+      ? t("contacts.form.honorifics.mr")
+      : contact.form_of_address === "ms"
+        ? t("contacts.form.honorifics.ms")
         : "";
 
 /**

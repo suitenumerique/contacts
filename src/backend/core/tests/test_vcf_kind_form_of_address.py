@@ -1,4 +1,4 @@
-"""Tests for the kind and the grammatical gender of a vCard."""
+"""Tests for the kind and the form of address of a vCard."""
 
 # pylint: disable=missing-function-docstring
 
@@ -60,52 +60,65 @@ def test_a_card_with_no_kind_writes_no_kind_line():
     assert card["kind"] == ""
 
 
-def test_gramgender_wins_over_the_honorific_of_n():
-    (card,), _errors = parse_vcf(_card("N:Lovelace;Ada;;Mme;", "GRAMGENDER:neuter"))
-    assert card["grammatical_gender"] == "neuter"
-    assert card["vcard_extra"] == {}
+@pytest.mark.parametrize(
+    "prefix, form_of_address", [("M.", "mr"), ("Mme", "ms"), ("Mrs", "ms")]
+)
+def test_the_honorific_of_n_gives_the_form_of_address(prefix, form_of_address):
+    (card,), _errors = parse_vcf(_card(f"N:Lovelace;Ada;;{prefix};"))
+    assert card["form_of_address"] == form_of_address
+    assert card["name_prefix"] == ""
 
 
-def test_an_unknown_gramgender_stays_a_raw_line():
-    (card,), _errors = parse_vcf(_card("N:Lovelace;Ada;;Mme;", "GRAMGENDER:x-other"))
-    assert card["grammatical_gender"] == "feminine"
-    assert card["vcard_extra"] == {"GRAMGENDER": ["GRAMGENDER:x-other"]}
+def test_gramgender_does_not_give_a_form_of_address():
+    (card,), _errors = parse_vcf(_card("N:Lovelace;Ada;;;", "GRAMGENDER:feminine"))
+    assert card["form_of_address"] == ""
+    assert card["vcard_extra"] == {"GRAMGENDER": ["GRAMGENDER:feminine"]}
 
 
 @pytest.mark.parametrize(
-    "gender, n_line",
+    "form_of_address, n_line",
     [
-        ("feminine", "N:Lovelace;Ada;;Mme;"),
-        ("masculine", "N:Lovelace;Ada;;M.;"),
-        ("common", "N:Lovelace;Ada;;;"),
+        ("ms", "N:Lovelace;Ada;;Mme;"),
+        ("mr", "N:Lovelace;Ada;;M.;"),
+        ("", "N:Lovelace;Ada;;;"),
     ],
 )
-def test_grammatical_gender_writes_gramgender_and_an_honorific(gender, n_line):
+def test_the_form_of_address_writes_an_honorific_only(form_of_address, n_line):
     card, output = round_trip(
         {
             "full_name": "Ada",
             "given_name": "Ada",
             "family_name": "Lovelace",
-            "grammatical_gender": gender,
+            "form_of_address": form_of_address,
         }
     )
     assert f"\r\n{n_line}\r\n" in output
-    assert f"\r\nGRAMGENDER:{gender}\r\n" in output
-    assert card["grammatical_gender"] == gender
+    assert "GRAMGENDER" not in output
+    assert card["form_of_address"] == form_of_address
 
 
-def test_stored_kind_and_gender_lines_are_not_written_twice():
+def test_a_stored_gramgender_line_is_written_back_as_it_is():
+    contact = factories.ContactFactory(
+        full_name="Ada",
+        family_name="Lovelace",
+        form_of_address="ms",
+        vcard_extra={"GRAMGENDER": ["GRAMGENDER:neuter"]},
+    )
+    output = serialize_contacts([contact])
+    assert "\r\nN:Lovelace;;;Mme;\r\n" in output
+    assert output.count("GRAMGENDER:") == 1
+    assert "\r\nGRAMGENDER:neuter\r\n" in output
+
+
+def test_stored_kind_lines_are_not_written_twice():
     contact = factories.ContactFactory(
         full_name="Brigny",
         kind="org",
-        grammatical_gender="feminine",
         vcard_extra={
             "KIND": ["KIND:org"],
             "X-ABSHOWAS": ["X-ABShowAs:COMPANY"],
-            "GRAMGENDER": ["GRAMGENDER:feminine"],
         },
     )
     output = serialize_contacts([contact])
     assert output.count("KIND:") == 1
     assert output.count("X-ABShowAs:") == 1
-    assert output.count("GRAMGENDER:") == 1

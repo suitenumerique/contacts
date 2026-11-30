@@ -185,10 +185,14 @@
           "identity": "Identity",
           "coordinates": "Contact details",
           "organization": "Organization & position",
-          "grammaticalGender": "Title",
-          "grammaticalGenders": {
-            "masculine": "Mr",
-            "feminine": "Ms"
+          "formOfAddress": "Title",
+          "formsOfAddress": {
+            "mr": "Mr",
+            "ms": "Ms"
+          },
+          "honorifics": {
+            "mr": "Mr",
+            "ms": "Ms"
           },
           "kinds": {
             "individual": "Person",
@@ -305,7 +309,7 @@
           "result": "{{imported}} contact(s) imported, {{skipped}} skipped (already present), {{errors}} error(s).",
           "resultGroups_one": "{{count}} group imported.",
           "resultGroups_other": "{{count}} groups imported.",
-          "csvHint": "Use the columns of a CSV export from this app, or a Google Contacts or Outlook export. Main columns: kind, grammatical_gender, first_name, last_name, full_name, organization, department, job_title, email_1, phone_1, address_1, website_1 (each with an optional _type column, and _2, _3… for more), notes, labels. French headers work too. Each row needs a name: a full name, a first name or a last name.",
+          "csvHint": "Use the columns of a CSV export from this app, or a Google Contacts or Outlook export. Main columns: kind, form_of_address, first_name, last_name, full_name, organization, department, job_title, email_1, phone_1, address_1, website_1 (each with an optional _type column, and _2, _3… for more), notes, labels. French headers work too. Each row needs a name: a full name, a first name or a last name.",
           "errorsTitle": "These entries were not imported:",
           "entry": "Entry {{entry}} ({{name}})",
           "wholeFile": "The file",
@@ -556,10 +560,14 @@
           "identity": "Identité",
           "coordinates": "Coordonnées",
           "organization": "Organisation et poste",
-          "grammaticalGender": "Civilité",
-          "grammaticalGenders": {
-            "masculine": "M.",
-            "feminine": "Mme"
+          "formOfAddress": "Civilité",
+          "formsOfAddress": {
+            "mr": "Monsieur",
+            "ms": "Madame"
+          },
+          "honorifics": {
+            "mr": "M.",
+            "ms": "Mme"
           },
           "kinds": {
             "individual": "Personne",
@@ -927,10 +935,14 @@
           "identity": "Identiteit",
           "coordinates": "Contactgegevens",
           "organization": "Organisatie en functie",
-          "grammaticalGender": "Aanhef",
-          "grammaticalGenders": {
-            "masculine": "Dhr.",
-            "feminine": "Mevr."
+          "formOfAddress": "Aanhef",
+          "formsOfAddress": {
+            "mr": "Meneer",
+            "ms": "Mevrouw"
+          },
+          "honorifics": {
+            "mr": "Dhr.",
+            "ms": "Mevr."
           },
           "kinds": {
             "individual": "Persoon",
@@ -1047,7 +1059,7 @@
           "result": "{{imported}} contact(en) geïmporteerd, {{skipped}} overgeslagen (al aanwezig), {{errors}} fout(en).",
           "resultGroups_one": "{{count}} groep geïmporteerd.",
           "resultGroups_other": "{{count}} groepen geïmporteerd.",
-          "csvHint": "Gebruik de kolommen van een CSV-export uit deze app, of een export uit Google Contacts of Outlook. Belangrijkste kolommen: kind, grammatical_gender, first_name, last_name, full_name, organization, department, job_title, email_1, phone_1, address_1, website_1 (elk met een optionele _type-kolom, en _2, _3… voor meer), notes, labels. Franse kopteksten werken ook. Elke rij heeft een naam nodig: een volledige naam, een voornaam of een achternaam.",
+          "csvHint": "Gebruik de kolommen van een CSV-export uit deze app, of een export uit Google Contacts of Outlook. Belangrijkste kolommen: kind, form_of_address, first_name, last_name, full_name, organization, department, job_title, email_1, phone_1, address_1, website_1 (elk met een optionele _type-kolom, en _2, _3… voor meer), notes, labels. Franse kopteksten werken ook. Elke rij heeft een naam nodig: een volledige naam, een voornaam of een achternaam.",
           "errorsTitle": "Deze items zijn niet geïmporteerd:",
           "entry": "Item {{entry}} ({{name}})",
           "wholeFile": "Het bestand",

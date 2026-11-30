@@ -1,9 +1,9 @@
 """Demo address book of a small town hall, used by create_demo."""
 
-# (grammatical_gender, given, family, job_title, company, department, email, phone, label)
+# (form_of_address, given, family, job_title, company, department, email, phone, label)
 PERSONAL_CONTACTS = [
     (
-        "masculine",
+        "mr",
         "Alban",
         "Siou",
         "Directeur général des services",
@@ -14,7 +14,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "masculine",
+        "mr",
         "Armand",
         "Talot",
         "Maire",
@@ -25,7 +25,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "feminine",
+        "ms",
         "Amandine",
         "Aminoff",
         "Première adjointe",
@@ -36,7 +36,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "feminine",
+        "ms",
         "Amandine",
         "Salambo",
         "Conseillère municipale",
@@ -47,7 +47,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "masculine",
+        "mr",
         "Alfredo",
         "Siphron",
         "Chef de projet",
@@ -58,7 +58,7 @@ PERSONAL_CONTACTS = [
         "Prestataire",
     ),
     (
-        "masculine",
+        "mr",
         "Bastien",
         "Tremblay",
         "Responsable voirie",
@@ -69,7 +69,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "feminine",
+        "ms",
         "Bianca",
         "Thornfield",
         "Présidente",
@@ -80,7 +80,7 @@ PERSONAL_CONTACTS = [
         "Association",
     ),
     (
-        "feminine",
+        "ms",
         "Béatrice",
         "Valen",
         "Animatrice",
@@ -91,7 +91,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "feminine",
+        "ms",
         "Carine",
         "Cross",
         "Directrice",
@@ -102,7 +102,7 @@ PERSONAL_CONTACTS = [
         "",
     ),
     (
-        "feminine",
+        "ms",
         "Céleste",
         "Dupont",
         "Conseillère municipale",
@@ -113,7 +113,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "masculine",
+        "mr",
         "Damien",
         "Lemoine",
         "Adjoint aux finances",
@@ -124,7 +124,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "feminine",
+        "ms",
         "Daphné",
         "Li",
         "Chargée de communication",
@@ -135,7 +135,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "masculine",
+        "mr",
         "Dorian",
         "Brooks",
         "Graphiste",
@@ -146,7 +146,7 @@ PERSONAL_CONTACTS = [
         "Prestataire",
     ),
     (
-        "masculine",
+        "mr",
         "David",
         "Carver",
         "Agent d'entretien",
@@ -157,7 +157,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "masculine",
+        "mr",
         "Dylan",
         "Blackwood",
         "Photographe",
@@ -168,7 +168,7 @@ PERSONAL_CONTACTS = [
         "Prestataire",
     ),
     (
-        "feminine",
+        "ms",
         "Élodie",
         "Garnier",
         "",
@@ -179,7 +179,7 @@ PERSONAL_CONTACTS = [
         "",
     ),
     (
-        "feminine",
+        "ms",
         "Fanny",
         "North",
         "Traiteur",
@@ -190,7 +190,7 @@ PERSONAL_CONTACTS = [
         "Prestataire",
     ),
     (
-        "masculine",
+        "mr",
         "Félix",
         "Marchand",
         "Conseiller municipal",
@@ -201,7 +201,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "feminine",
+        "ms",
         "Gabrielle",
         "Moreau",
         "",
@@ -212,7 +212,7 @@ PERSONAL_CONTACTS = [
         "",
     ),
     (
-        "masculine",
+        "mr",
         "Gaspard",
         "Yu",
         "Trésorier",
@@ -223,7 +223,7 @@ PERSONAL_CONTACTS = [
         "Association",
     ),
     (
-        "masculine",
+        "mr",
         "Hugo",
         "Chastel",
         "Webmestre",
@@ -234,7 +234,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "feminine",
+        "ms",
         "Inès",
         "Robin",
         "Conseillère municipale",
@@ -245,7 +245,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "masculine",
+        "mr",
         "Jules",
         "Fontaine",
         "",
@@ -256,7 +256,7 @@ PERSONAL_CONTACTS = [
         "",
     ),
     (
-        "masculine",
+        "mr",
         "Liam",
         "Carter",
         "Animateur",
@@ -267,7 +267,7 @@ PERSONAL_CONTACTS = [
         "Agent",
     ),
     (
-        "masculine",
+        "mr",
         "Marcus",
         "Langley",
         "Électricien",
@@ -278,7 +278,7 @@ PERSONAL_CONTACTS = [
         "Prestataire",
     ),
     (
-        "masculine",
+        "mr",
         "Paul",
         "Dumont",
         "Conseiller municipal",
@@ -289,7 +289,7 @@ PERSONAL_CONTACTS = [
         "Élu",
     ),
     (
-        "feminine",
+        "ms",
         "Sofia",
         "Tran",
         "",
@@ -300,7 +300,7 @@ PERSONAL_CONTACTS = [
         "",
     ),
     (
-        "feminine",
+        "ms",
         "Nadia",
         "Benali",
         "Directrice",
@@ -402,7 +402,7 @@ ADDRESSES = {
 # multi-word family name, then an organization card.
 NAME_SAMPLES = [
     {
-        "grammatical_gender": "feminine",
+        "form_of_address": "ms",
         "name_prefix": "Dr",
         "given_name": "Hélène",
         "middle_name": "Marie",

@@ -217,7 +217,7 @@ def test_parse_csv_maps_french_headers():
     assert errors == 0
     assert len(cards) == 2
     jeanne = cards[0]
-    assert jeanne["grammatical_gender"] == "feminine"
+    assert jeanne["form_of_address"] == "ms"
     assert jeanne["given_name"] == "Jeanne"
     assert jeanne["family_name"] == "Martin"
     assert jeanne["emails"] == [
@@ -230,10 +230,10 @@ def test_parse_csv_maps_french_headers():
 
 
 @pytest.mark.parametrize("honorific", ["Mlle", "Melle", "Mademoiselle", "Miss", "Ms"])
-def test_parse_csv_reads_mademoiselle_and_ms_as_feminine(honorific):
+def test_parse_csv_reads_mademoiselle_and_ms_as_madame(honorific):
     (card,), errors = parse_csv(f"civilite,prenom,nom\n{honorific},Ada,Lovelace\n")
     assert errors == 0
-    assert card["grammatical_gender"] == "feminine"
+    assert card["form_of_address"] == "ms"
 
 
 def test_csv_import_task_creates_contacts_with_labels(user):
@@ -241,7 +241,7 @@ def test_csv_import_task_creates_contacts_with_labels(user):
     assert result["imported"] == 2
 
     paul = models.Contact.objects.get(owner=user, family_name="Durand")
-    assert paul.grammatical_gender == "masculine"
+    assert paul.form_of_address == "mr"
     assert sorted(label.name for label in paul.labels.all()) == ["Agent", "Élu"]
 
 
@@ -283,7 +283,7 @@ def test_csv_export_round_trip(client, user):
     label = models.ContactLabel.objects.create(owner=user, name="Agent")
     contact = factories.ContactFactory(
         owner=user,
-        grammatical_gender="feminine",
+        form_of_address="ms",
         given_name="Jeanne",
         family_name="Martin",
         full_name="Jeanne Martin",
@@ -302,13 +302,13 @@ def test_csv_export_round_trip(client, user):
     assert errors == 0
     assert len(cards) == 1
     assert cards[0]["family_name"] == "Martin"
-    assert cards[0]["grammatical_gender"] == "feminine"
+    assert cards[0]["form_of_address"] == "ms"
     assert cards[0]["label_names"] == ["Agent"]
 
 
 def test_csv_export_round_trips_every_name_column(client, user):
     names = {
-        "grammatical_gender": "feminine",
+        "form_of_address": "ms",
         "name_prefix": "Dr",
         "given_name": "Hélène",
         "middle_name": "Marie",
@@ -331,12 +331,28 @@ def test_csv_export_round_trips_every_name_column(client, user):
 
 
 @pytest.mark.parametrize(
-    "cell, gender",
-    [("neuter", "neuter"), ("Feminine", "feminine"), ("Mme", "feminine"), ("x", "")],
+    "cell, form_of_address",
+    [
+        ("ms", "ms"),
+        ("MR", "mr"),
+        ("Mme", "ms"),
+        ("Monsieur", "mr"),
+        # A grammatical gender is not a form of address.
+        ("feminine", ""),
+        ("x", ""),
+    ],
 )
-def test_parse_csv_reads_a_grammatical_gender_or_an_honorific(cell, gender):
-    (card,), _errors = parse_csv(f"grammatical_gender,full_name\n{cell},Ada\n")
-    assert card["grammatical_gender"] == gender
+def test_parse_csv_reads_a_form_of_address_or_an_honorific(cell, form_of_address):
+    (card,), _errors = parse_csv(f"form_of_address,full_name\n{cell},Ada\n")
+    assert card["form_of_address"] == form_of_address
+
+
+def test_csv_export_writes_the_form_of_address_code(client, user):
+    factories.ContactFactory(owner=user, full_name="Ada", form_of_address="ms")
+    content = client.get(f"{CONTACTS_URL}export-csv/").content.decode()
+    header, row = content.lstrip("\ufeff").splitlines()[:2]
+    assert header.split(",")[:2] == ["kind", "form_of_address"]
+    assert row.split(",")[:2] == ["", "ms"]
 
 
 @pytest.mark.parametrize("cell, kind", [("org", "org"), ("ORG", "org"), ("x", "")])
@@ -720,7 +736,7 @@ def test_import_drops_an_unusable_photo_but_keeps_the_card(user, monkeypatch):
         return (
             [
                 {
-                    "grammatical_gender": "",
+                    "form_of_address": "",
                     "given_name": "Jeanne",
                     "family_name": "Martin",
                     "full_name": "Jeanne Martin",

@@ -36,7 +36,7 @@ def test_create_and_retrieve_contact(client):
     response = client.post(
         CONTACTS_URL,
         {
-            "grammatical_gender": "feminine",
+            "form_of_address": "ms",
             "given_name": "Jeanne",
             "family_name": "Martin",
             "full_name": "Jeanne Martin",
@@ -50,7 +50,7 @@ def test_create_and_retrieve_contact(client):
     assert response.status_code == 201, response.content
     data = response.json()
     assert data["display_name"] == "Jeanne Martin"
-    assert data["grammatical_gender"] == "feminine"
+    assert data["form_of_address"] == "ms"
     assert data["is_org_contact"] is False
 
     detail = client.get(f"{CONTACTS_URL}{data['id']}/")
@@ -66,10 +66,10 @@ def test_create_an_organization_contact(client):
     )
     assert response.status_code == 201, response.content
     assert response.json()["kind"] == "org"
-    assert response.json()["grammatical_gender"] == ""
+    assert response.json()["form_of_address"] == ""
 
 
-@pytest.mark.parametrize("field", ["kind", "grammatical_gender"])
+@pytest.mark.parametrize("field", ["kind", "form_of_address"])
 def test_create_rejects_an_unknown_value(client, field):
     response = client.post(
         CONTACTS_URL, {"full_name": "Ada", field: "mrs"}, format="json"

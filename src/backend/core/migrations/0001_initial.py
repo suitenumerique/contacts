@@ -77,7 +77,7 @@ class Migration(migrations.Migration):
                 ('updated_at', models.DateTimeField(auto_now=True, help_text='date and time at which a record was last updated', verbose_name='updated on')),
                 ('scope', models.CharField(blank=True, choices=[('personal', 'personal'), ('organization', 'organization')], db_index=True, default='', max_length=16)),
                 ('kind', models.CharField(blank=True, choices=[('individual', 'Individual'), ('org', 'Organization'), ('', 'Not stated')], default='', max_length=16)),
-                ('grammatical_gender', models.CharField(blank=True, choices=[('animate', 'Animate'), ('common', 'Common'), ('feminine', 'Feminine'), ('inanimate', 'Inanimate'), ('masculine', 'Masculine'), ('neuter', 'Neuter'), ('', 'Not stated')], default='', max_length=16)),
+                ('form_of_address', models.CharField(blank=True, choices=[('mr', 'Monsieur'), ('ms', 'Madame'), ('', 'Not stated')], default='', max_length=16)),
                 ('full_name', models.CharField(blank=True, default='')),
                 ('name_prefix', models.CharField(blank=True, default='', help_text='Title before the name (Dr, Pr, Me).')),
                 ('given_name', models.CharField(blank=True, default='')),

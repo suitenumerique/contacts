@@ -18,13 +18,13 @@ property name, so parse -> serialize -> parse is stable:
   verbatim, written back after the modeled lines.
 
 Mappings: FN <-> full_name; N <-> family_name, given_name, middle_name,
-name_prefix, name_suffix; GRAMGENDER <-> grammatical_gender, also read
-from an honorific in the N prefix (``M.``, ``Mme``...); KIND or Apple's
-X-ABShowAs <-> kind; NICKNAME <-> nickname; ORG <-> company and
+form_of_address (``M.``/``Mme``) plus name_prefix, name_suffix; KIND or
+Apple's X-ABShowAs <-> kind; NICKNAME <-> nickname; ORG <-> company and
 department; PHOTO <-> photo; CATEGORIES <-> the owner's labels (parsed
-as ``label_names``). A card with only FN keeps it whole: splitting it
-would misfile single names, multi-word family names and family-name-first
-orders. A row without an owner has no labels:
+as ``label_names``). GRAMGENDER is not modeled: it does not give a form
+of address, and stays a raw line. A card with only FN keeps it whole:
+splitting it would misfile single names, multi-word family names and
+family-name-first orders. A row without an owner has no labels:
 its stored CATEGORIES lines are written back verbatim.
 """
 
@@ -40,10 +40,10 @@ import vobject
 from vobject.base import VObjectError
 
 from core.models import (
-    HONORIFIC_GENDERS,
+    HONORIFICS,
     NAME_PARTS,
     ContactKind,
-    GrammaticalGender,
+    FormOfAddress,
     compose_name,
 )
 from core.utils import decode_text
@@ -79,13 +79,7 @@ _PHOTO_MAGIC = (
     (b"GIF8", "gif"),
 )
 
-# Written in the N prefix too, so that a device which drops GRAMGENDER
-# keeps the gender on a round trip.
-_GENDER_HONORIFIC = {
-    GrammaticalGender.MASCULINE.value: "M.",
-    GrammaticalGender.FEMININE.value: "Mme",
-}
-_GENDERS = frozenset(GrammaticalGender.values) - {""}
+_HONORIFIC = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"}
 _KINDS = frozenset(ContactKind.values) - {""}
 
 FOLD_AT = 75  # octets, RFC 2426 section 2.6
@@ -255,20 +249,20 @@ def _values(component):
 def _decode_n(value):
     """Split N into its columns.
 
-    The first honorific of the prefix gives the grammatical gender.
+    The first honorific of the prefix gives the form of address.
     """
     family, given, middle, prefix, suffix = _parts(value, 5)
-    gender, prefixes = "", []
+    form_of_address, prefixes = "", []
     for item in _values(prefix):
-        if not gender and item.lower() in HONORIFIC_GENDERS:
-            gender = HONORIFIC_GENDERS[item.lower()]
+        if not form_of_address and item.lower() in HONORIFICS:
+            form_of_address = HONORIFICS[item.lower()]
         else:
             prefixes.append(item)
     return {
         "family_name": " ".join(_values(family)),
         "given_name": " ".join(_values(given)),
         "middle_name": " ".join(_values(middle)),
-        "grammatical_gender": gender,
+        "form_of_address": form_of_address,
         "name_prefix": " ".join(prefixes),
         "name_suffix": " ".join(_values(suffix)),
     }
@@ -306,7 +300,7 @@ def _encode(name, item):
         return f"{name}:{_escape(item)}"
     if name == "N":
         prefixes = (
-            _GENDER_HONORIFIC.get(item["grammatical_gender"], ""),
+            _HONORIFIC.get(item["form_of_address"], ""),
             item["name_prefix"],
         )
         components = (
@@ -596,23 +590,21 @@ def _set_aside(name, line, fields, seen):
     return False
 
 
-def _read_stated(name, line, stated):
-    """Read a KIND, X-ABShowAs or GRAMGENDER line with a value we model.
+def _read_kind(name, line, stated):
+    """Read a KIND or X-ABShowAs line with a value we model.
 
     Return False for another line, or for a value we do not model: the
     line is then kept as it is. Only the first line of each name counts.
     """
     if name in _KIND_NAMES:
         name = "KIND"
-    if name not in ("KIND", "X-ABSHOWAS", "GRAMGENDER") or name in stated:
+    if name not in ("KIND", "X-ABSHOWAS") or name in stated:
         return False
     value = _unescape(line.value).strip().lower()
     if name == "KIND" and value in _KINDS:
         stated[name] = value
     elif name == "X-ABSHOWAS" and value == "company":
         stated[name] = ContactKind.ORG.value
-    elif name == "GRAMGENDER" and value in _GENDERS:
-        stated[name] = value
     return name in stated
 
 
@@ -625,7 +617,7 @@ def _parse_card(lines):
     fields = {
         "full_name": "",
         "kind": "",
-        "grammatical_gender": "",
+        "form_of_address": "",
         "name_prefix": "",
         "given_name": "",
         "middle_name": "",
@@ -650,7 +642,7 @@ def _parse_card(lines):
 
     for line in lines:
         name = line.name.upper()
-        if _read_stated(name, line, stated) or _set_aside(name, line, fields, seen):
+        if _read_kind(name, line, stated) or _set_aside(name, line, fields, seen):
             continue
 
         value = _decode(name, line)
@@ -672,8 +664,6 @@ def _parse_card(lines):
             extra.setdefault(name, []).append(_raw(line))
 
     fields["kind"] = stated.get("KIND") or stated.get("X-ABSHOWAS", "")
-    if "GRAMGENDER" in stated:
-        fields["grammatical_gender"] = stated["GRAMGENDER"]
     # An empty FN reads as what serialization would write in its place,
     # so a second round trip gives the same full_name.
     fields["full_name"] = full_name or _default_full_name(
@@ -698,7 +688,7 @@ def structured_name(contact):
     merged = contact.merged_value
     return {
         field: merged(field) or ""
-        for field in ("grammatical_gender", "name_prefix", *NAME_PARTS)
+        for field in ("form_of_address", "name_prefix", *NAME_PARTS)
     }
 
 
@@ -737,7 +727,7 @@ def serialize_contact(contact):
 
     emit("FN", formatted_name(contact))
     emit("N", structured_name(contact))
-    lines += _stated_lines(merged("kind"), merged("grammatical_gender"))
+    lines += _kind_lines(merged("kind"))
     if nickname := merged("nickname"):
         emit("NICKNAME", nickname)
     for name, field in _TYPED.items():
@@ -766,25 +756,21 @@ def serialize_contact(contact):
     # Lines stored before these columns existed.
     if merged("kind"):
         skipped |= {"KIND", "X-ADDRESSBOOKSERVER-KIND", "X-ABSHOWAS"}
-    if merged("grammatical_gender"):
-        skipped.add("GRAMGENDER")
     lines += _unmodeled_lines(extra, skipped)
 
     body = "".join(_fold(line) for line in lines)
     return f"BEGIN:VCARD\r\n{body}END:VCARD\r\n"
 
 
-def _stated_lines(kind, gender):
-    """The KIND, X-ABShowAs and GRAMGENDER lines of a contact.
+def _kind_lines(kind):
+    """The KIND and X-ABShowAs lines of a contact.
 
-    The card is vCard 3.0: KIND and GRAMGENDER come from vCard 4 (RFC 6350,
-    RFC 9554), and Apple devices read X-ABShowAs to show a company card.
+    The card is vCard 3.0: KIND comes from vCard 4 (RFC 6350), and Apple
+    devices read X-ABShowAs to show a company card.
     """
     lines = [f"KIND:{kind}"] if kind else []
     if kind == ContactKind.ORG:
         lines.append("X-ABShowAs:COMPANY")
-    if gender:
-        lines.append(f"GRAMGENDER:{gender}")
     return lines
 
 

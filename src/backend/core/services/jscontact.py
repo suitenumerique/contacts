@@ -19,6 +19,7 @@ Conformance notes:
 from django.conf import settings
 
 from core.enums import Scope
+from core.models import FormOfAddress
 
 VERSION = "1.0"
 
@@ -39,6 +40,12 @@ _NAME_COMPONENTS = (
     ("family_name", "surname"),
     ("name_suffix", "credential"),
 )
+# Forms of address to the grammatical gender of speakToAs (RFC 9553,
+# 2.2.4). A form of address with no entry writes no gender.
+GRAMMATICAL_GENDERS = {
+    FormOfAddress.MR.value: "masculine",
+    FormOfAddress.MS.value: "feminine",
+}
 
 
 def vendor(name):
@@ -98,7 +105,7 @@ def contact_card(contact):
 
     if nickname := value("nickname"):
         card["nicknames"] = {"k1": {"name": nickname}}
-    if gender := value("grammatical_gender"):
+    if gender := GRAMMATICAL_GENDERS.get(value("form_of_address")):
         card["speakToAs"] = {"grammaticalGender": gender}
     if emails := _emails(value("emails")):
         card["emails"] = emails
