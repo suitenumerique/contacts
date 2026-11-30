@@ -512,9 +512,6 @@ class ContactViewSet(ActingUserMixin, SerializerPerActionMixin, viewsets.ModelVi
     def perform_destroy(self, instance):
         """Move a contact to the corbeille, or delete it with ``permanent``.
 
-        The client states the intent, so a stale "move to trash" cannot
-        delete a contact that is already in the trash.
-
         Deleting an overlay just drops the local edits (revert to source),
         so it is removed outright rather than sent to the corbeille.
         """
