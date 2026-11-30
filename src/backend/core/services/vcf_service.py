@@ -41,8 +41,8 @@ from vobject.base import VObjectError
 
 from core.models import (
     FORM_OF_ADDRESS_ALIASES,
-    NAME_PARTS,
     FRENCH_FORM_OF_ADDRESS_ABBREVIATIONS,
+    NAME_PARTS,
     ContactKind,
     compose_name,
 )
