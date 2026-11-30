@@ -454,17 +454,36 @@ $radius: 4px;
   &--brand {
     background-color: var(--c--contextuals--background--semantic--brand--primary);
   }
+}
 
-  &--organization {
-    border-radius: $radius;
-  }
+.contact-avatar-badged {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
 
-  &--organization.contact-avatar--xs {
-    border-radius: 3px;
-  }
+  &__badge {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--c--contextuals--background--surface--primary);
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+    box-shadow: 0 0 0 1px var(--c--contextuals--border--surface--primary);
 
-  &--organization.contact-avatar--lg {
-    border-radius: 12px;
+    &--sm {
+      width: 12px;
+      height: 12px;
+    }
+
+    &--lg {
+      right: 0;
+      bottom: 0;
+      width: 22px;
+      height: 22px;
+    }
   }
 }
 

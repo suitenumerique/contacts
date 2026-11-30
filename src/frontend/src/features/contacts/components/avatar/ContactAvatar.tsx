@@ -1,10 +1,11 @@
 /**
  * Avatar of a contact. A photo (data: URI or https URL) wins when set.
  * Else the avatar shows the initials on a color from the name. The xs size
- * shows only the color. An organization has a square avatar.
+ * shows only the color. An organization gets a building badge in the corner.
  */
 
 import clsx from "clsx";
+import { Building } from "@gouvfr-lasuite/ui-components/icons";
 
 const AVATAR_COLORS = [
   "#4B6BF0",
@@ -46,6 +47,8 @@ export const colorOf = (name: string) => {
 
 export type AvatarSize = "xs" | "sm" | "lg";
 
+const BADGE_ICON_SIZES: Record<Exclude<AvatarSize, "xs">, number> = { sm: 8, lg: 14 };
+
 interface ContactAvatarProps {
   name: string;
   givenName?: string;
@@ -54,7 +57,7 @@ interface ContactAvatarProps {
   size?: AvatarSize;
   /** Use the brand color instead of the per-name one (the open card). */
   brand?: boolean;
-  /** Use a square shape instead of a circle. */
+  /** Add a building badge in the corner. */
   organization?: boolean;
 }
 
@@ -67,19 +70,25 @@ export const ContactAvatar = ({
   brand = false,
   organization = false,
 }: ContactAvatarProps) => {
-  const className = clsx("contact-avatar", `contact-avatar--${size}`, {
-    "contact-avatar--organization": organization,
-  });
-  if (photo) {
-    return <img className={className} src={photo} alt="" aria-hidden="true" />;
-  }
-  return (
+  const className = clsx("contact-avatar", `contact-avatar--${size}`);
+  const avatar = photo ? (
+    <img className={className} src={photo} alt="" aria-hidden="true" />
+  ) : (
     <span
       className={clsx(className, { "contact-avatar--brand": brand })}
       style={brand ? undefined : { backgroundColor: colorOf(name) }}
       aria-hidden="true"
     >
       {size !== "xs" && initialsOf(name, givenName, familyName)}
+    </span>
+  );
+  if (!organization || size === "xs") return avatar;
+  return (
+    <span className="contact-avatar-badged" aria-hidden="true">
+      {avatar}
+      <span className={`contact-avatar-badged__badge contact-avatar-badged__badge--${size}`}>
+        <Building size={BADGE_ICON_SIZES[size]} />
+      </span>
     </span>
   );
 };
