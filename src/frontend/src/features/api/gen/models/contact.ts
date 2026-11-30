@@ -3,7 +3,7 @@
  * contacts API
  * OpenAPI spec version: 1.0.0 (v1.0)
  */
-import type { GrammaticalGenderEnum } from "./grammatical_gender_enum";
+import type { FormOfAddressEnum } from "./form_of_address_enum";
 import type { KindEnum } from "./kind_enum";
 import type { TypedValue } from "./typed_value";
 
@@ -15,7 +15,7 @@ export interface Contact {
   readonly id: string;
   readonly display_name: string;
   kind?: KindEnum;
-  grammatical_gender?: GrammaticalGenderEnum;
+  form_of_address?: FormOfAddressEnum;
   full_name?: string;
   /** Title before the name (Dr, Pr, Me). */
   name_prefix?: string;

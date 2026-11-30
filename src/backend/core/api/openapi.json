@@ -2171,8 +2171,8 @@
                     "kind": {
                         "$ref": "#/components/schemas/KindEnum"
                     },
-                    "grammatical_gender": {
-                        "$ref": "#/components/schemas/GrammaticalGenderEnum"
+                    "form_of_address": {
+                        "$ref": "#/components/schemas/FormOfAddressEnum"
                     },
                     "full_name": {
                         "type": "string"
@@ -2494,10 +2494,10 @@
                         ],
                         "readOnly": true
                     },
-                    "grammatical_gender": {
+                    "form_of_address": {
                         "allOf": [
                             {
-                                "$ref": "#/components/schemas/GrammaticalGenderEnum"
+                                "$ref": "#/components/schemas/FormOfAddressEnum"
                             }
                         ],
                         "readOnly": true
@@ -2592,9 +2592,9 @@
                     "department",
                     "display_name",
                     "family_name",
+                    "form_of_address",
                     "full_name",
                     "given_name",
-                    "grammatical_gender",
                     "group_ids",
                     "id",
                     "is_favorite",
@@ -2613,8 +2613,8 @@
                     "kind": {
                         "$ref": "#/components/schemas/KindEnum"
                     },
-                    "grammatical_gender": {
-                        "$ref": "#/components/schemas/GrammaticalGenderEnum"
+                    "form_of_address": {
+                        "$ref": "#/components/schemas/FormOfAddressEnum"
                     },
                     "full_name": {
                         "type": "string"
@@ -2717,17 +2717,13 @@
                     "file"
                 ]
             },
-            "GrammaticalGenderEnum": {
+            "FormOfAddressEnum": {
                 "enum": [
-                    "animate",
-                    "common",
-                    "feminine",
-                    "inanimate",
-                    "masculine",
-                    "neuter"
+                    "mr",
+                    "ms"
                 ],
                 "type": "string",
-                "description": "* `animate` - Animate\n* `common` - Common\n* `feminine` - Feminine\n* `inanimate` - Inanimate\n* `masculine` - Masculine\n* `neuter` - Neuter\n* `` - Not stated"
+                "description": "* `mr` - Monsieur\n* `ms` - Madame\n* `` - Not stated"
             },
             "GroupMemberRequest": {
                 "type": "object",
@@ -2940,8 +2936,8 @@
                     "kind": {
                         "$ref": "#/components/schemas/KindEnum"
                     },
-                    "grammatical_gender": {
-                        "$ref": "#/components/schemas/GrammaticalGenderEnum"
+                    "form_of_address": {
+                        "$ref": "#/components/schemas/FormOfAddressEnum"
                     },
                     "full_name": {
                         "type": "string"

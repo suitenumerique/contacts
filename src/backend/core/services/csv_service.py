@@ -3,17 +3,16 @@
 Reference CSV model (header required, comma or semicolon separated,
 UTF-8 with optional BOM)::
 
-    kind,grammatical_gender,name_prefix,first_name,middle_name,last_name,
+    kind,form_of_address,name_prefix,first_name,middle_name,last_name,
     name_suffix,full_name,nickname,organization,department,job_title,
     email_1,email_1_type,phone_1,phone_1_type,address_1,address_1_type,
     website_1,website_1_type,notes,labels
 
 - ``kind``: ``individual`` or ``org``; empty when not stated.
-- ``grammatical_gender``: ``masculine``, ``feminine``, ``neuter``,
-  ``common``, ``animate`` or ``inanimate`` (RFC 9553). An honorific is
-  read too: ``M.``, ``Mme``, ``Mr``, ``Mrs``... (``Mlle`` is read as
-  ``Mme``). A ``civility`` or ``civilite`` column is read as this column.
-  Anything else is treated as not stated.
+- ``form_of_address``: ``mr`` (Monsieur) or ``ms`` (Madame). An honorific
+  is read too: ``M.``, ``Mme``, ``Mr``, ``Mrs``... (``Mlle`` is read as
+  ``Mme``). A ``civilite`` column is read as this column. Anything else is
+  treated as not stated.
 - ``full_name``: the name as displayed; when empty, the name parts
   joined. A row needs a name in one of these columns.
 - ``email_N``, ``phone_N``, ``address_N``, ``website_N``: as many as the
@@ -37,10 +36,10 @@ import re
 import unicodedata
 
 from core.models import (
-    HONORIFIC_GENDERS,
+    HONORIFICS,
     NAME_PARTS,
     ContactKind,
-    GrammaticalGender,
+    FormOfAddress,
     compose_name,
 )
 from core.utils import decode_text
@@ -63,7 +62,7 @@ _DEFAULT_TYPES = {"email": "work", "phone": "work", "address": "work", "website"
 
 _LEADING_COLUMNS = [
     "kind",
-    "grammatical_gender",
+    "form_of_address",
     "name_prefix",
     "first_name",
     "middle_name",
@@ -90,9 +89,8 @@ def csv_columns(counts=None):
 # Accepted header aliases (normalized by _normalize_header) -> column.
 HEADER_ALIASES = {
     "kind": "kind",
-    "grammatical_gender": "grammatical_gender",
-    "civility": "grammatical_gender",
-    "civilite": "grammatical_gender",
+    "form_of_address": "form_of_address",
+    "civilite": "form_of_address",
     "name_prefix": "name_prefix",
     "prefix": "name_prefix",
     "prefixe": "name_prefix",
@@ -251,9 +249,9 @@ _TYPE_ALIASES = {
 }
 _TYPE_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
-_GENDER_VALUES = {
-    **{gender: gender for gender in GrammaticalGender.values if gender},
-    **HONORIFIC_GENDERS,
+_FORM_OF_ADDRESS_VALUES = {
+    **HONORIFICS,
+    **{value: value for value in FormOfAddress.values if value},
 }
 _KIND_VALUES = frozenset(ContactKind.values)
 
@@ -473,8 +471,8 @@ def _to_fields(values, entries, label_separator):
     }
     return {
         "kind": kind if kind in _KIND_VALUES else "",
-        "grammatical_gender": _GENDER_VALUES.get(
-            (values.get("grammatical_gender") or "").strip().lower(), ""
+        "form_of_address": _FORM_OF_ADDRESS_VALUES.get(
+            (values.get("form_of_address") or "").strip().lower(), ""
         ),
         "name_prefix": values.get("name_prefix", ""),
         **names,
@@ -537,7 +535,7 @@ def serialize_contacts_csv(contacts):
         merged = contact.merged_value
         row = [
             merged("kind"),
-            merged("grammatical_gender"),
+            merged("form_of_address"),
             merged("name_prefix"),
             merged("given_name"),
             merged("middle_name"),

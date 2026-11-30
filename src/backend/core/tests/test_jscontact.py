@@ -38,7 +38,7 @@ def test_the_name_has_its_full_form_and_its_parts():
         family_name="Lovelace",
         name_suffix="PhD",
         nickname="Countess",
-        grammatical_gender="feminine",
+        form_of_address="ms",
     )
 
     card = jscontact.contact_card(contact)

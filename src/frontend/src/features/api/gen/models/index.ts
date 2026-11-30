@@ -20,7 +20,7 @@ export * from "./contact";
 export * from "./contacts_list_params";
 export * from "./contacts_list_sort";
 export * from "./file_upload_request";
-export * from "./grammatical_gender_enum";
+export * from "./form_of_address_enum";
 export * from "./group_member_request";
 export * from "./import_error_detail";
 export * from "./import_result";

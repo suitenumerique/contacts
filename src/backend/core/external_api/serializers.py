@@ -11,7 +11,6 @@ import uuid
 from drf_spectacular.utils import PolymorphicProxySerializer
 from rest_framework import serializers
 
-from core.models import GrammaticalGender
 from core.services import interactions, jscontact
 from core.services import search as search_service
 
@@ -65,7 +64,7 @@ class SpeakToAsSerializer(serializers.Serializer):
     """How to address the person."""
 
     grammaticalGender = serializers.ChoiceField(  # JSContact's name
-        choices=[gender for gender in GrammaticalGender.values if gender]
+        choices=sorted(set(jscontact.GRAMMATICAL_GENDERS.values()))
     )
 
 

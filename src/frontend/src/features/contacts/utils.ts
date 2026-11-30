@@ -4,15 +4,12 @@
 
 import type { TFunction } from "i18next";
 
-/**
- * Localized honorific ("Mr" / "M." / "Dhr.") for the grammatical gender of
- * a contact. Only the masculine and feminine genders have one.
- */
-export const honorificOf = (t: TFunction, contact: { grammatical_gender?: string | null }) =>
-  contact.grammatical_gender === "masculine"
-    ? t("contacts.form.grammaticalGenders.masculine")
-    : contact.grammatical_gender === "feminine"
-      ? t("contacts.form.grammaticalGenders.feminine")
+/** Localized honorific ("Mr" / "M." / "Dhr.") for the form of address of a contact. */
+export const honorificOf = (t: TFunction, contact: { form_of_address?: string | null }) =>
+  contact.form_of_address === "mr"
+    ? t("contacts.form.honorifics.mr")
+    : contact.form_of_address === "ms"
+      ? t("contacts.form.honorifics.ms")
       : "";
 
 /**

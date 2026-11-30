@@ -191,9 +191,7 @@ export const ContactFormModal = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const initial: Partial<Contact> = contact ?? {};
-  const [grammaticalGender, setGrammaticalGender] = useState<string>(
-    initial.grammatical_gender ?? "",
-  );
+  const [formOfAddress, setFormOfAddress] = useState<string>(initial.form_of_address ?? "");
   const [namePrefix, setNamePrefix] = useState(initial.name_prefix ?? "");
   const [givenName, setGivenName] = useState(initial.given_name ?? "");
   const [middleName, setMiddleName] = useState(initial.middle_name ?? "");
@@ -240,9 +238,9 @@ export const ContactFormModal = ({
   // Editing a shared contact itself (administrators), or creating one.
   const isOrgContact = isEdit ? !!contact.is_org_contact && !forkSourceId : shareOnCreate;
 
-  const grammaticalGenderOptions = [
-    { label: t("contacts.form.grammaticalGenders.masculine"), value: "masculine" },
-    { label: t("contacts.form.grammaticalGenders.feminine"), value: "feminine" },
+  const formOfAddressOptions = [
+    { label: t("contacts.form.formsOfAddress.mr"), value: "mr" },
+    { label: t("contacts.form.formsOfAddress.ms"), value: "ms" },
   ];
 
   const handlePhotoChange = async (file: File | null) => {
@@ -260,7 +258,7 @@ export const ContactFormModal = ({
       // An organization contact carries no labels (they are per user).
       ...(isOrgContact ? {} : { label_ids: labelIds }),
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
-      grammatical_gender: (grammaticalGender || "") as ContactPayload["grammatical_gender"],
+      form_of_address: formOfAddress as ContactPayload["form_of_address"],
       name_prefix: namePrefix.trim(),
       given_name: givenName.trim(),
       middle_name: middleName.trim(),
@@ -370,12 +368,12 @@ export const ContactFormModal = ({
         <h3 className="contact-form__section">{t("contacts.form.identity")}</h3>
         <div className="contact-form__names">
           <Select
-            className="contact-form__grammatical-gender"
-            label={t("contacts.form.grammaticalGender")}
-            options={grammaticalGenderOptions}
-            value={grammaticalGender || undefined}
+            className="contact-form__form-of-address"
+            label={t("contacts.form.formOfAddress")}
+            options={formOfAddressOptions}
+            value={formOfAddress || undefined}
             onChange={(event) =>
-              setGrammaticalGender(event.target.value ? String(event.target.value) : "")
+              setFormOfAddress(event.target.value ? String(event.target.value) : "")
             }
           />
           <Input
