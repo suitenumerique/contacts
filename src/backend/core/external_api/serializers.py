@@ -150,7 +150,7 @@ class ContactCardSerializer(_CardSerializer):
             "formOfAddress": serializers.ChoiceField(
                 choices=[value for value in FormOfAddress.values if value],
                 required=False,
-                help_text="mr (Monsieur) or ms (Madame). Absent when not stated.",
+                help_text="Absent when not stated.",
             ),
             "isOrg": serializers.BooleanField(
                 help_text="In the organization's address book, not the user's own."

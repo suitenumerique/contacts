@@ -253,14 +253,14 @@ class ContactKind(models.TextChoices):
 
 
 class FormOfAddress(models.TextChoices):
-    """Form of address used before a contact's name, such as "Madame".
+    """Form of address used before a contact's name, such as "Ms".
 
     Empty means not stated. It is not a gender: map it to one only where a
     format asks for a gender.
     """
 
-    MR = "mr", "Monsieur"
-    MS = "ms", "Madame"
+    MR = "mr", "Mr"
+    MS = "ms", "Ms"
     UNSPECIFIED = "", "Not stated"
 
 

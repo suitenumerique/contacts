@@ -5,8 +5,8 @@
  */
 
 /**
- * * `mr` - Monsieur
- * * `ms` - Madame
+ * * `mr` - Mr
+ * * `ms` - Ms
  * * `` - Not stated
  */
 export type FormOfAddressEnum = (typeof FormOfAddressEnum)[keyof typeof FormOfAddressEnum];

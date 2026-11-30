@@ -9,7 +9,7 @@ UTF-8 with optional BOM)::
     website_1,website_1_type,notes,labels
 
 - ``kind``: ``individual`` or ``org``; empty when not stated.
-- ``form_of_address``: ``mr`` (Monsieur) or ``ms`` (Madame). An honorific
+- ``form_of_address``: ``mr`` (Mr) or ``ms`` (Ms). An honorific
   is read too: ``M.``, ``Mme``, ``Mr``, ``Mrs``... (``Mlle`` is read as
   ``Mme``). A ``civilite`` column is read as this column. Anything else is
   treated as not stated.
