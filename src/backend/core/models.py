@@ -253,28 +253,61 @@ class ContactKind(models.TextChoices):
 
 
 class FormOfAddress(models.TextChoices):
-    """Form of address used before a contact's name, such as "Madame".
+    """Form of address used before a contact's name, such as "Ms".
 
     Empty means not stated. It is not a gender: map it to one only where a
     format asks for a gender.
     """
 
-    MR = "mr", "Monsieur"
-    MS = "ms", "Madame"
+    MR = "mr", "Mr"
+    MS = "ms", "Ms"
     UNSPECIFIED = "", "Not stated"
 
 
+# The honorific written for each form of address.
+WRITTEN_HONORIFICS = {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"}
+
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased.
+# Abbreviations with another meaning in another language are not read:
+# "Fr." is Frau in German and Father in English, "Sr." is Señor in Spanish
+# and Sister in English.
 HONORIFICS = {
-    **dict.fromkeys(("m", "m.", "mr", "mr.", "monsieur"), FormOfAddress.MR.value),
     **dict.fromkeys(
-        ("mme", "mme.", "mrs", "mrs.", "madame", "ms", "ms."), FormOfAddress.MS.value
+        (
+            *("m", "m.", "monsieur"),
+            *("mr", "mr."),
+            *("herr", "hr."),
+            *("dhr.", "de heer", "meneer", "mijnheer"),
+            *("señor", "senor"),
+            *("sig.", "signor", "signore"),
+            "senhor",
+        ),
+        FormOfAddress.MR.value,
+    ),
+    **dict.fromkeys(
+        (
+            *("mme", "mme.", "madame"),
+            *("mrs", "mrs.", "ms", "ms."),
+            "frau",
+            *("mevr.", "mevrouw"),
+            *("sra.", "señora", "senora"),
+            *("sig.ra", "signora"),
+            "senhora",
+        ),
+        FormOfAddress.MS.value,
     ),
     # Mademoiselle is no longer used by administrations (circulaire du
-    # 21 février 2012): read as Madame.
+    # 21 février 2012). It and the other forms for an unmarried woman are
+    # read as Madame.
     **dict.fromkeys(
-        ("mlle", "mlle.", "melle", "mademoiselle", "miss"), FormOfAddress.MS.value
+        (
+            *("mlle", "mlle.", "melle", "mademoiselle"),
+            "miss",
+            *("srta.", "señorita", "senorita"),
+            *("sig.na", "signorina"),
+        ),
+        FormOfAddress.MS.value,
     ),
 }
 

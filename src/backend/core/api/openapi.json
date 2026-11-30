@@ -2723,7 +2723,7 @@
                     "ms"
                 ],
                 "type": "string",
-                "description": "* `mr` - Monsieur\n* `ms` - Madame\n* `` - Not stated"
+                "description": "* `mr` - Mr\n* `ms` - Ms\n* `` - Not stated"
             },
             "GroupMemberRequest": {
                 "type": "object",
