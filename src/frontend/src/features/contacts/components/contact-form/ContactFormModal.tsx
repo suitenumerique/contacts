@@ -223,17 +223,31 @@ export const ContactFormModal = ({
     ? fullName.trim()
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
+  // The person's name state when the user chose "organization", to get it
+  // back if the user changes their mind before editing the organization name.
+  const [personName, setPersonName] = useState<{
+    fullName: string;
+    isFullNameCustom: boolean;
+    orgName: string;
+  } | null>(null);
+
   const chooseKind = (organization: boolean) => {
     if (organization === isOrg) return;
     if (organization) {
       // Keep the name the user sees as the organization's name.
+      setPersonName({ fullName, isFullNameCustom, orgName: displayedName });
       setFullName(displayedName);
       setIsFullNameCustom(true);
       setKind("org");
-    } else {
-      // An empty kind already reads as a person: state it only on a change.
-      setKind(initial.kind === "org" ? "individual" : (initial.kind ?? ""));
+      return;
     }
+    if (personName && personName.orgName === fullName) {
+      setFullName(personName.fullName);
+      setIsFullNameCustom(personName.isFullNameCustom);
+    }
+    setPersonName(null);
+    // An empty kind already reads as a person: state it only on a change.
+    setKind(initial.kind === "org" ? "individual" : (initial.kind ?? ""));
   };
   const [company, setCompany] = useState(contact?.company ?? "");
   const [department, setDepartment] = useState(contact?.department ?? "");
