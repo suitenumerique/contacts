@@ -129,8 +129,8 @@ The REST paths on this page are relative to `/api/v1.0/`.
   and the star. Export via
   `GET /contacts/export-vcf/` or `export-csv/` (`core/services/csv_service.py`
   documents the CSV columns). The vCard, CardDAV and JSContact exports
-  write their text, such as `M.` or `Mme`, in `CONTACTS_EXPORT_LANGUAGE`
-  (`en`, `fr` or `nl`, default `fr`). The language of the user does not
+  write their text, such as `M.` or `Mme`, in the language of
+  `LANGUAGE_CODE` (`en`, `fr` or `nl`). The language of the user does not
   change a card.
 
 ## Scheduled jobs

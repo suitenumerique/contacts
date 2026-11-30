@@ -274,13 +274,13 @@ FORM_OF_ADDRESS_ABBREVIATIONS = {
 
 
 def form_of_address_abbreviation(form_of_address):
-    """The honorific of *form_of_address* in the export language.
+    """The honorific of *form_of_address* in the language of the instance.
 
-    The export language is CONTACTS_EXPORT_LANGUAGE, not the language of the
-    request. Thus all users get the same card. An unknown language gives the
-    French honorific. An empty form of address gives an empty string.
+    The language is LANGUAGE_CODE, not the language of the request. Thus all
+    users get the same card. An unknown language gives the French honorific.
+    An empty form of address gives an empty string.
     """
-    language = settings.CONTACTS_EXPORT_LANGUAGE.split("-")[0].lower()
+    language = settings.LANGUAGE_CODE.split("-")[0].lower()
     abbreviations = FORM_OF_ADDRESS_ABBREVIATIONS.get(
         language, FORM_OF_ADDRESS_ABBREVIATIONS["fr"]
     )

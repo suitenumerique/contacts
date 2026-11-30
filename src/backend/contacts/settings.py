@@ -92,13 +92,6 @@ class Base(Configuration):
         "FR", environ_name="CONTACTS_PHONE_DEFAULT_REGION", environ_prefix=None
     )
 
-    # Language of the text that the vCard, CardDAV and JSContact exports
-    # write, such as the honorific of the form of address. It does not depend
-    # on the user, so all users get the same card.
-    CONTACTS_EXPORT_LANGUAGE = values.Value(
-        "fr", environ_name="CONTACTS_EXPORT_LANGUAGE", environ_prefix=None
-    )
-
     # Entitlements
     ENTITLEMENTS_BACKEND = values.Value(
         "core.entitlements.backends.local.LocalEntitlementsBackend",

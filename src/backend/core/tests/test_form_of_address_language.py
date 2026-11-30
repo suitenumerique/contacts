@@ -45,23 +45,19 @@ def _titles(contact):
         ("de", "M.", "Mme"),
     ],
 )
-def test_the_exports_use_the_export_language(settings, language, mr, ms):
-    settings.CONTACTS_EXPORT_LANGUAGE = language
+def test_the_exports_use_the_language_of_the_instance(settings, language, mr, ms):
+    settings.LANGUAGE_CODE = language
     for form_of_address, honorific in (("mr", mr), ("ms", ms)):
         contact = _contact(form_of_address)
         assert _n_line(contact) == f"N:Lovelace;Ada;;{honorific},Dr;"
         assert _titles(contact) == [honorific, "Dr"]
 
 
-def test_the_default_export_language_is_french():
-    assert _titles(_contact()) == ["Mme", "Dr"]
-
-
 @pytest.mark.parametrize("request_language", ["en-us", "fr-fr", "nl-nl"])
 def test_the_language_of_the_request_does_not_change_the_card(
     settings, request_language
 ):
-    settings.CONTACTS_EXPORT_LANGUAGE = "en"
+    settings.LANGUAGE_CODE = "en"
     contact = _contact()
     with translation.override(request_language):
         assert _n_line(contact) == "N:Lovelace;Ada;;Ms,Dr;"
@@ -70,7 +66,7 @@ def test_the_language_of_the_request_does_not_change_the_card(
 
 @pytest.mark.parametrize("language", list(models.FORM_OF_ADDRESS_ABBREVIATIONS))
 def test_an_exported_honorific_reads_back_as_the_form_of_address(settings, language):
-    settings.CONTACTS_EXPORT_LANGUAGE = language
+    settings.LANGUAGE_CODE = language
     for form_of_address in ("mr", "ms"):
         output = serialize_contacts([_contact(form_of_address)])
         (card,), _errors = parse_vcf(output)
@@ -79,7 +75,7 @@ def test_an_exported_honorific_reads_back_as_the_form_of_address(settings, langu
 
 
 def test_a_contact_with_no_form_of_address_has_no_honorific(settings):
-    settings.CONTACTS_EXPORT_LANGUAGE = "en"
+    settings.LANGUAGE_CODE = "en"
     contact = _contact("")
     assert _n_line(contact) == "N:Lovelace;Ada;;Dr;"
     assert _titles(contact) == ["Dr"]
