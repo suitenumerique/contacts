@@ -90,16 +90,6 @@ def _emails(items):
     return emails
 
 
-def _gramgender_lines(contact):
-    """The stored GRAMGENDER lines of *contact* (merged, for an overlay).
-
-    A row loaded without vcard_extra carries them as ``gramgender_lines``.
-    """
-    if hasattr(contact, "gramgender_lines"):
-        return contact.gramgender_lines
-    return (contact.merged_value("vcard_extra") or {}).get("GRAMGENDER")
-
-
 def contact_card(contact):
     """*contact* as a JSContact card (merged, for an overlay)."""
     value = contact.merged_value
@@ -121,7 +111,8 @@ def contact_card(contact):
 
     if nickname := value("nickname"):
         card["nicknames"] = {"k1": {"name": nickname}}
-    gender = stated_grammatical_gender(_gramgender_lines(contact))
+    extra = value("vcard_extra") or {}
+    gender = stated_grammatical_gender(extra.get("GRAMGENDER"))
     if not gender:
         gender = _FORM_GENDERS.get(form_of_address)
     if gender:
