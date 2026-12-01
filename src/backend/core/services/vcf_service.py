@@ -46,9 +46,8 @@ from core.models import (
     NAME_PARTS,
     ContactKind,
     compose_name,
-    export_language,
-    form_of_address_abbreviation,
 )
+from core.services.exports import export_language, form_of_address_abbreviation
 from core.utils import decode_text
 from core.validators import validate_photo
 

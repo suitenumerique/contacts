@@ -64,7 +64,7 @@ def test_the_language_of_the_request_does_not_change_the_card(
         assert _titles(contact) == ["Ms", "Dr"]
 
 
-@pytest.mark.parametrize("language", list(models.FORM_OF_ADDRESS_ABBREVIATIONS))
+@pytest.mark.parametrize("language", ["en", "fr", "nl"])
 def test_an_exported_honorific_reads_back_as_the_form_of_address(settings, language):
     settings.LANGUAGE_CODE = language
     for form_of_address in ("mr", "ms"):

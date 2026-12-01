@@ -19,7 +19,7 @@ Conformance notes:
 from django.conf import settings
 
 from core.enums import Scope
-from core.models import form_of_address_abbreviation
+from core.services.exports import form_of_address_abbreviation
 
 VERSION = "1.0"
 

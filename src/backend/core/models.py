@@ -264,33 +264,6 @@ class FormOfAddress(models.TextChoices):
     UNSPECIFIED = "", "Not stated"
 
 
-# The honorific of each form of address, by language. The exports write it
-# in the vCard N prefix and in the JSContact name components.
-FORM_OF_ADDRESS_ABBREVIATIONS = {
-    "en": {FormOfAddress.MR.value: "Mr", FormOfAddress.MS.value: "Ms"},
-    "fr": {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"},
-    "nl": {FormOfAddress.MR.value: "Dhr.", FormOfAddress.MS.value: "Mevr."},
-}
-
-
-def export_language():
-    """The language of the text that the exports write: en, fr or nl.
-
-    It is the language of LANGUAGE_CODE, not the language of the request.
-    Thus all users get the same card. An unknown language gives French.
-    """
-    language = settings.LANGUAGE_CODE.split("-")[0].lower()
-    return language if language in FORM_OF_ADDRESS_ABBREVIATIONS else "fr"
-
-
-def form_of_address_abbreviation(form_of_address):
-    """The honorific of *form_of_address* in the export language.
-
-    An empty form of address gives an empty string.
-    """
-    return FORM_OF_ADDRESS_ABBREVIATIONS[export_language()].get(form_of_address, "")
-
-
 # Honorifics read as a form of address, from a vCard N prefix or a CSV
 # cell, lowercased. Abbreviations with another meaning in another language
 # are not read: "Fr." is Frau in German and Father in English. "Sr." is
