@@ -13,7 +13,9 @@ property name, so parse -> serialize -> parse is stable:
   extra TYPE values, ADR components, a list of values in one N component,
   more ORG units) as a "shadow" line. Serialization writes the shadow back
   instead of rebuilding the line, as long as it still decodes to the
-  column's current value; once the column is edited it is ignored;
+  column's current value; once the column is edited it is ignored. A line
+  equal to the rebuilt line is not kept. Thus an N honorific in the export
+  language follows a later change of that language;
 - later instances of a single-column property (a second ORG, NOTE, ...)
   verbatim, written back after the modeled lines.
 

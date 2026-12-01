@@ -106,3 +106,10 @@ def test_an_edited_form_of_address_uses_the_export_language(settings):
     contact.form_of_address = "mr"
     contact.save()
     assert _n_line(contact) == "N:Lovelace;Ada;;Dhr.;"
+
+
+def test_an_imported_spelling_equal_to_the_generated_one_is_not_kept(settings):
+    settings.LANGUAGE_CODE = "fr-fr"
+    contact = _imported("N:Lovelace;Ada;;Mme;")
+    settings.LANGUAGE_CODE = "en-us"
+    assert _n_line(contact) == "N:Lovelace;Ada;;Ms;"
