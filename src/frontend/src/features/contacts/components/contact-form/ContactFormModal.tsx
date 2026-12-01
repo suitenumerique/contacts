@@ -3,6 +3,7 @@
  * are known), coordinates, organization, labels, notes.
  */
 
+import clsx from "clsx";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,8 +13,6 @@ import {
   Input,
   Modal,
   ModalSize,
-  Radio,
-  RadioGroup,
   Select,
   TextArea,
   VariantType,
@@ -399,23 +398,34 @@ export const ContactFormModal = ({
           </div>
         </div>
 
-        <h3 className="contact-form__section">{t("contacts.form.identity")}</h3>
-        <RadioGroup className="contact-form__kind">
-          <Radio
-            name="contact-kind"
-            label={t("contacts.form.kinds.individual")}
-            checked={!isOrg}
-            data-testid="contact-kind-individual"
-            onChange={() => chooseKind(false)}
-          />
-          <Radio
-            name="contact-kind"
-            label={t("contacts.form.kinds.org")}
-            checked={isOrg}
-            data-testid="contact-kind-org"
-            onChange={() => chooseKind(true)}
-          />
-        </RadioGroup>
+        <div className="contact-form__section-header">
+          <h3 id="contact-form-identity" className="contact-form__section">
+            {t("contacts.form.identity")}
+          </h3>
+          <div
+            className="contact-form__kind"
+            role="radiogroup"
+            aria-labelledby="contact-form-identity"
+          >
+            {[false, true].map((organization) => (
+              <label
+                key={String(organization)}
+                className={clsx("contact-form__kind-option", {
+                  "contact-form__kind-option--selected": organization === isOrg,
+                })}
+              >
+                <input
+                  type="radio"
+                  name="contact-kind"
+                  checked={organization === isOrg}
+                  data-testid={organization ? "contact-kind-org" : "contact-kind-individual"}
+                  onChange={() => chooseKind(organization)}
+                />
+                {t(organization ? "contacts.form.kinds.org" : "contacts.form.kinds.individual")}
+              </label>
+            ))}
+          </div>
+        </div>
         {isOrg ? (
           <Input
             label={`${t("contacts.form.orgName")} *`}
