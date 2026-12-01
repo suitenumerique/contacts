@@ -353,8 +353,8 @@ def parse_sync_token(user, token):
     fields = token[len(SYNC_TOKEN_PREFIX) :].split(":")
     if len(fields) != 3:
         return None
-    version, organization_id, raw_seq = fields
-    if (version, organization_id) != (card_format(), str(user.organization_id)):
+    fmt, organization_id, raw_seq = fields
+    if (fmt, organization_id) != (card_format(), str(user.organization_id)):
         return None
     try:
         seq = int(raw_seq)

@@ -4,8 +4,7 @@ from django.conf import settings
 
 from core.models import FormOfAddress
 
-# The honorific of each form of address, by language. The exports write it
-# in the vCard N prefix and in the JSContact name components.
+# The honorific of each form of address, by language.
 _FORM_OF_ADDRESS_ABBREVIATIONS = {
     "en": {FormOfAddress.MR.value: "Mr", FormOfAddress.MS.value: "Ms"},
     "fr": {FormOfAddress.MR.value: "M.", FormOfAddress.MS.value: "Mme"},
