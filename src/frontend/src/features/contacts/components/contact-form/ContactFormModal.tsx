@@ -550,10 +550,12 @@ export const ContactFormModal = ({
           testId="contact-url"
         />
 
-        <h3 className="contact-form__section">{t("contacts.form.organization")}</h3>
+        <h3 className="contact-form__section">
+          {t(isOrg ? "contacts.form.parentOrganization" : "contacts.form.organization")}
+        </h3>
         <div className="contact-form__names">
           <Input
-            label={t("contacts.form.company")}
+            label={t(isOrg ? "contacts.form.parentCompany" : "contacts.form.company")}
             value={company}
             data-testid="contact-company"
             onChange={(event) => setCompany(event.target.value)}
@@ -564,12 +566,15 @@ export const ContactFormModal = ({
             onChange={(event) => setDepartment(event.target.value)}
           />
         </div>
-        <Input
-          label={t("contacts.form.jobTitle")}
-          value={jobTitle}
-          fullWidth
-          onChange={(event) => setJobTitle(event.target.value)}
-        />
+        {/* A structure has no job title. Save keeps a value from an import. */}
+        {!isOrg && (
+          <Input
+            label={t("contacts.form.jobTitle")}
+            value={jobTitle}
+            fullWidth
+            onChange={(event) => setJobTitle(event.target.value)}
+          />
+        )}
 
         {!isOrgContact && <h3 className="contact-form__section">{t("contacts.labels.title")}</h3>}
         <div className="contact-form__labels" hidden={isOrgContact}>

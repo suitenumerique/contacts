@@ -176,6 +176,7 @@
           "email": "Email",
           "phone": "Phone",
           "company": "Organization",
+          "parentCompany": "Parent organization",
           "jobTitle": "Job title",
           "address": "Address",
           "url": "Website",
@@ -185,6 +186,7 @@
           "identity": "Identity",
           "coordinates": "Contact details",
           "organization": "Organization & position",
+          "parentOrganization": "Belongs to",
           "formOfAddress": "Title",
           "formsOfAddress": {
             "mr": "Mr",
@@ -551,6 +553,7 @@
           "email": "E-mail",
           "phone": "Téléphone",
           "company": "Organisation",
+          "parentCompany": "Structure de rattachement",
           "jobTitle": "Fonction",
           "address": "Adresse",
           "url": "Site web",
@@ -560,6 +563,7 @@
           "identity": "Identité",
           "coordinates": "Coordonnées",
           "organization": "Organisation et poste",
+          "parentOrganization": "Rattachement",
           "formOfAddress": "Civilité",
           "formsOfAddress": {
             "mr": "Monsieur",
@@ -926,6 +930,7 @@
           "email": "E-mail",
           "phone": "Telefoon",
           "company": "Organisatie",
+          "parentCompany": "Bovenliggende organisatie",
           "jobTitle": "Functie",
           "address": "Adres",
           "url": "Website",
@@ -935,6 +940,7 @@
           "identity": "Identiteit",
           "coordinates": "Contactgegevens",
           "organization": "Organisatie en functie",
+          "parentOrganization": "Valt onder",
           "formOfAddress": "Aanhef",
           "formsOfAddress": {
             "mr": "Meneer",
