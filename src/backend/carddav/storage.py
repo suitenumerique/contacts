@@ -324,7 +324,7 @@ def render_card(user, book, card):
 
 # --- sync-collection -------------------------------------------------
 
-# ``urn:contacts:sync:<organization id>:<card format>:<seq>``, where seq is
+# ``urn:contacts:sync:<card format>:<organization id>:<seq>``, where seq is
 # a change-journal number (see carddav.models). Journal numbers are counted
 # per organization, so the token names the organization it counts in. A
 # token of another card format (``vcf_service.card_format``) is refused, so
@@ -338,7 +338,7 @@ MAX_SYNC_SEQ = 2**63 - 1
 
 def make_sync_token(user, seq):
     """The token standing for journal number *seq* in *user*'s organization."""
-    return f"{SYNC_TOKEN_PREFIX}{user.organization_id}:{card_format()}:{seq}"
+    return f"{SYNC_TOKEN_PREFIX}{card_format()}:{user.organization_id}:{seq}"
 
 
 def parse_sync_token(user, token):
@@ -353,8 +353,8 @@ def parse_sync_token(user, token):
     fields = token[len(SYNC_TOKEN_PREFIX) :].split(":")
     if len(fields) != 3:
         return None
-    organization_id, version, raw_seq = fields
-    if (organization_id, version) != (str(user.organization_id), card_format()):
+    version, organization_id, raw_seq = fields
+    if (version, organization_id) != (card_format(), str(user.organization_id)):
         return None
     try:
         seq = int(raw_seq)

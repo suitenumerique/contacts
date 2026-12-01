@@ -290,7 +290,7 @@ and flags it with a `507` response for the collection.
 ## Sync tokens
 
 ```
-urn:contacts:sync:<organization id>:<format>:<seq>
+urn:contacts:sync:<format>:<organization id>:<seq>
 ```
 
 `seq` is a number from the **change journal**; the ctag (`CS:getctag`) is

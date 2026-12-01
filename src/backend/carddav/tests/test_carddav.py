@@ -866,11 +866,11 @@ def test_malformed_sync_tokens_are_refused_not_crashed(auth, user):
     organization = user.organization_id
     for token in (
         "urn:contacts:sync:",
-        f"urn:contacts:sync:{organization}:",
-        f"urn:contacts:sync:{organization}:not-a-number",
-        f"urn:contacts:sync:{organization}:{2**70}",
-        f"urn:contacts:sync:{organization}:-1",
-        f"urn:contacts:sync:{organization}:1757900000.123",
+        f"urn:contacts:sync:1.en:{organization}:",
+        f"urn:contacts:sync:1.en:{organization}:not-a-number",
+        f"urn:contacts:sync:1.en:{organization}:{2**70}",
+        f"urn:contacts:sync:1.en:{organization}:-1",
+        f"urn:contacts:sync:1.en:{organization}:1757900000.123",
     ):
         response, _ = sync(auth, PERSONAL, token)
         assert response.status_code == 403, token
