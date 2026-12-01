@@ -1,7 +1,8 @@
 /**
  * Avatar of a contact. A photo (data: URI or https URL) wins when set.
- * Else the avatar shows the initials on a color from the name. The xs size
- * shows only the color. An organization gets a building badge in the corner.
+ * Else the avatar shows the initials on a color from the name; with no photo,
+ * the xs size shows only the color. In the sm and lg sizes, an organization
+ * gets a building badge in the corner.
  */
 
 import clsx from "clsx";
@@ -57,7 +58,7 @@ interface ContactAvatarProps {
   size?: AvatarSize;
   /** Use the brand color instead of the per-name one (the open card). */
   brand?: boolean;
-  /** Add a building badge in the corner. */
+  /** Add a building badge in the corner, in the sm and lg sizes only. */
   organization?: boolean;
 }
 

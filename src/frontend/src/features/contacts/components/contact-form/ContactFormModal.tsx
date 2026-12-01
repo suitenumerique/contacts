@@ -28,14 +28,10 @@ import {
   useLabels,
   useUpdateContact,
 } from "../../hooks/useContactsQueries";
-import {
-  composedNameOf,
-  isOrganization,
-  personNameAfterStructure,
-  type FormName,
-} from "../../utils";
+import { composedNameOf, isOrganization } from "../../utils";
+import { personNameAfterStructure, type FormName } from "./formName";
 import { ContactAvatar } from "../avatar/ContactAvatar";
-import type { Contact, ContactPayload, TypedValue } from "../../types";
+import type { Contact, ContactPayload, KindEnum, TypedValue } from "../../types";
 
 const PHOTO_SIZE = 192;
 
@@ -198,7 +194,7 @@ export const ContactFormModal = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const initial: Partial<Contact> = contact ?? {};
-  const [kind, setKind] = useState<string>(initial.kind ?? "");
+  const [kind, setKind] = useState<KindEnum | "">(initial.kind ?? "");
   const isOrg = isOrganization({ kind });
   const [formOfAddress, setFormOfAddress] = useState<string>(initial.form_of_address ?? "");
   const [namePrefix, setNamePrefix] = useState(initial.name_prefix ?? "");
@@ -291,7 +287,8 @@ export const ContactFormModal = ({
       // Shared contacts carry no per-user labels.
       ...(isOrgContact ? {} : { label_ids: labelIds }),
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
-      kind: kind as ContactPayload["kind"],
+      // An empty kind stays as it is: the form never clears a stated kind.
+      ...(kind ? { kind } : {}),
       // A structure uses the full name. Save clears the name parts of a
       // person, but keeps the nickname (an acronym, for example).
       form_of_address: (isOrg ? "" : formOfAddress) as ContactPayload["form_of_address"],

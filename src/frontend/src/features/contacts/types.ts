@@ -11,6 +11,7 @@ export type {
   ContactRequest as ContactPayload,
   ContactGroup,
   ContactLabel,
+  KindEnum,
   TaskStatus as ImportTaskStatus,
   TypedValue,
 } from "@/features/api/gen/models";

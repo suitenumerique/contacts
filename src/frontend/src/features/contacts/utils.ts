@@ -7,25 +7,6 @@ import type { TFunction } from "i18next";
 /** Whether a contact stands for an organization, not a person. */
 export const isOrganization = (contact: { kind?: string | null }) => contact.kind === "org";
 
-/** The display name of the contact form, and whether the user wrote it. */
-export interface FormName {
-  fullName: string;
-  isFullNameCustom: boolean;
-}
-
-/**
- * The form name of a person after a switch from a structure. The name of the
- * person before the switch comes back when the structure name did not change.
- * Else the structure name stays, as a name the user wrote.
- */
-export const personNameAfterStructure = (
-  structureName: string,
-  before: (FormName & { structureName: string }) | null,
-): FormName =>
-  before && before.structureName === structureName
-    ? { fullName: before.fullName, isFullNameCustom: before.isFullNameCustom }
-    : { fullName: structureName, isFullNameCustom: true };
-
 /**
  * Localized honorific ("Mr" / "M." / "Dhr.") for the form of address of a
  * person. An organization has none.

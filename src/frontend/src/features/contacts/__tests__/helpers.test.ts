@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { colorOf, initialsOf } from "../components/avatar/ContactAvatar";
+import { personNameAfterStructure } from "../components/contact-form/formName";
 import { deleteModalPrefix } from "../components/contact-detail/DeleteContactModal";
 import { filtersFromSearch, parseContactsSearch } from "../navigation";
 import {
   honorificOf,
-  personNameAfterStructure,
   composedNameOf,
   contactMatches,
   sectionLetterOf,
