@@ -293,14 +293,14 @@ and flags it with a `507` response for the collection.
 urn:contacts:sync:<format>:<organization id>:<seq>
 ```
 
+`format` is the version of the card text (contacts and groups) plus the
+export language from `LANGUAGE_CODE`, for example `1.fr`. When it changes,
+the old tokens are refused and the clients sync again.
+
 `seq` is a number from the **change journal**; the ctag (`CS:getctag`) is
 the same value. It carries no clock: it only changes when the address book
 does. A token naming another organization, or a number the organization
 has not reached, is refused.
-
-`format` is the version of the card text (contacts and groups) plus the
-export language from `LANGUAGE_CODE`, for example `1.fr`. When it changes,
-the old tokens are refused and the clients sync again.
 
 ### The change journal
 
