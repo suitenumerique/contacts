@@ -231,16 +231,17 @@ export const ContactFormModal = ({
   // The name state of the person when the user selects an organization.
   const [personName, setPersonName] = useState<PersonName | null>(null);
 
-  const chooseKind = (organization: boolean) => {
-    if (organization === isOrg) return;
-    if (organization) {
-      // Keep the name the user sees as the organization's name.
-      setPersonName({ fullName, isFullNameCustom, organizationName: displayedName });
-      setFullName(displayedName);
-      setIsFullNameCustom(true);
-      setKind("org");
-      return;
-    }
+  const switchToOrganization = () => {
+    if (isOrg) return;
+    // Keep the name the user sees as the organization's name.
+    setPersonName({ fullName, isFullNameCustom, organizationName: displayedName });
+    setFullName(displayedName);
+    setIsFullNameCustom(true);
+    setKind("org");
+  };
+
+  const switchToPerson = () => {
+    if (!isOrg) return;
     const name = personNameAfterOrganization(fullName, personName);
     setFullName(name.fullName);
     setIsFullNameCustom(name.isFullNameCustom);
@@ -422,7 +423,7 @@ export const ContactFormModal = ({
                   name="contact-kind"
                   checked={organization === isOrg}
                   data-testid={organization ? "contact-kind-org" : "contact-kind-individual"}
-                  onChange={() => chooseKind(organization)}
+                  onChange={organization ? switchToOrganization : switchToPerson}
                 />
                 {t(organization ? "contacts.form.kinds.org" : "contacts.form.kinds.individual")}
               </label>
