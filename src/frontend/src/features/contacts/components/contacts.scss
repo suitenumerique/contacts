@@ -1051,6 +1051,13 @@ $radius: 4px;
     color: $text;
   }
 
+  &__subsection {
+    margin: var(--c--globals--spacings--3xs) 0 0;
+    font-size: var(--c--globals--font--sizes--xs);
+    font-weight: 600;
+    color: $text-muted;
+  }
+
   &__section-header {
     display: flex;
     align-items: center;

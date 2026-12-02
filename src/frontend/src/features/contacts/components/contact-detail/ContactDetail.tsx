@@ -56,6 +56,7 @@ import {
   honorificOf,
   isOrganization,
   structuredNameOf,
+  composeName,
   websiteHref,
 } from "../../utils";
 import { ContactAvatar } from "../avatar/ContactAvatar";
@@ -309,6 +310,10 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
   // The parts are worth showing when the displayed name does not already
   // say it all (a title, a middle name, a free-form display name...).
   const structuredName = structuredNameOf(contact);
+  // The name parts of an organization are its contact person.
+  const contactPerson = isOrganization(contact)
+    ? composeName(honorificOf(t, { form_of_address: contact.form_of_address }), structuredName)
+    : "";
   const subtitle = [
     contact.job_title,
     [contact.department, contact.company].filter(Boolean).join(", "),
@@ -407,8 +412,13 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
         </h3>
         {provenance && <p className="contact-card__provenance">{provenance}</p>}
 
-        {structuredName && structuredName !== contact.display_name && (
-          <Field label={t("contacts.detail.fullName")} value={structuredName} />
+        {contactPerson ? (
+          <Field label={t("contacts.form.contactPerson")} value={contactPerson} />
+        ) : (
+          structuredName &&
+          structuredName !== contact.display_name && (
+            <Field label={t("contacts.detail.fullName")} value={structuredName} />
+          )
         )}
         {contact.nickname && <Field label={t("contacts.form.nickname")} value={contact.nickname} />}
 

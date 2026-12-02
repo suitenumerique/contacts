@@ -201,6 +201,7 @@
             "org": "Organization"
           },
           "orgName": "Organization name",
+          "contactPerson": "Contact person",
           "department": "Department",
           "addPhoto": "Add a photo",
           "changePhoto": "Change photo",
@@ -578,6 +579,7 @@
             "org": "Structure"
           },
           "orgName": "Nom de la structure",
+          "contactPerson": "Personne à contacter",
           "department": "Direction / service",
           "addPhoto": "Ajouter une photo",
           "changePhoto": "Changer la photo",
@@ -955,6 +957,7 @@
             "org": "Organisatie"
           },
           "orgName": "Naam van de organisatie",
+          "contactPerson": "Contactpersoon",
           "department": "Afdeling",
           "addPhoto": "Foto toevoegen",
           "changePhoto": "Foto wijzigen",

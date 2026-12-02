@@ -80,7 +80,7 @@ export const ContactAvatar = ({
       style={brand ? undefined : { backgroundColor: colorOf(name) }}
       aria-hidden="true"
     >
-      {size !== "xs" && initialsOf(name, givenName, familyName)}
+      {size !== "xs" && (organization ? initialsOf(name) : initialsOf(name, givenName, familyName))}
     </span>
   );
   if (!organization || size === "xs") return avatar;
