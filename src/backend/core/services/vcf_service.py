@@ -13,20 +13,23 @@ property name, so parse -> serialize -> parse is stable:
   extra TYPE values, ADR components, a list of values in one N component,
   more ORG units) as a "shadow" line. Serialization writes the shadow back
   instead of rebuilding the line, as long as it still decodes to the
-  column's current value; once the column is edited it is ignored;
+  column's current value; once the column is edited it is ignored. A line
+  equal to the rebuilt line is not kept. Thus an N honorific in the export
+  language follows a later change of that language;
 - later instances of a single-column property (a second ORG, NOTE, ...)
   verbatim, written back after the modeled lines.
 
 Mappings: FN <-> full_name; N <-> family_name, given_name, middle_name,
-form_of_address (``M.``/``Mme``) plus name_prefix, name_suffix; KIND or
-Apple's X-ABShowAs <-> kind; NICKNAME <-> nickname; ORG <-> company and
-department (the ORG of an organization holds its name, and the parent
-read after it is not written back); PHOTO <-> photo; CATEGORIES <-> the owner's labels (parsed
-as ``label_names``). GRAMGENDER is not modeled: it does not give a form
-of address, and stays a raw line. A card with only FN keeps it whole:
+form_of_address (an honorific in the export language) plus honorific_prefix,
+honorific_suffix; KIND or Apple's X-ABShowAs <-> kind; NICKNAME <->
+nickname; ORG <-> company and department (the ORG of an organization
+holds its name, and the parent read after it is not written back);
+PHOTO <-> photo; CATEGORIES <-> the owner's labels (parsed as
+``label_names``). GRAMGENDER is not modeled: it does not give a form of
+address, and stays a raw line. A card with only FN keeps it whole:
 splitting it would misfile single names, multi-word family names and
-family-name-first orders. A row without an owner has no labels:
-its stored CATEGORIES lines are written back verbatim.
+family-name-first orders. A row without an owner has no labels: its
+stored CATEGORIES lines are written back verbatim.
 """
 
 import base64
@@ -41,12 +44,12 @@ import vobject
 from vobject.base import VObjectError
 
 from core.models import (
-    HONORIFICS,
+    FORM_OF_ADDRESS_ALIASES,
     NAME_PARTS,
-    WRITTEN_HONORIFICS,
     ContactKind,
     compose_name,
 )
+from core.services.exports import export_language, form_of_address_abbreviation
 from core.utils import decode_text
 from core.validators import validate_photo
 
@@ -83,6 +86,20 @@ _PHOTO_MAGIC = (
 _KINDS = frozenset(ContactKind.values) - {""}
 
 FOLD_AT = 75  # octets, RFC 2426 section 2.6
+
+# The version of the vCard text of the contact and group cards. Increase it
+# when the text of an unchanged card changes. Then the CardDAV ETags and
+# sync tokens change, and the clients download all the cards again.
+CARD_FORMAT_VERSION = 1
+
+
+def card_format():
+    """The version of the card text, such as ``1.fr``.
+
+    It holds CARD_FORMAT_VERSION and the export language. Two settings that
+    give the same text, such as ``fr`` and ``fr-fr``, give the same value.
+    """
+    return f"{CARD_FORMAT_VERSION}.{export_language()}"
 
 
 class InvalidVCardError(ValueError):
@@ -249,14 +266,15 @@ def _values(component):
 def _decode_n(value):
     """Split N into its columns.
 
-    The first known honorific of the prefix gives the form of address.
-    The other values, such as Dr, stay in the name prefix.
+    The first value of the prefix that is a form of address alias gives the
+    form of address. The other values, such as Dr, stay in the honorific
+    prefix.
     """
     family, given, middle, prefix, suffix = _parts(value, 5)
     form_of_address, prefixes = "", []
     for item in _values(prefix):
-        if not form_of_address and item.lower() in HONORIFICS:
-            form_of_address = HONORIFICS[item.lower()]
+        if not form_of_address and item.lower() in FORM_OF_ADDRESS_ALIASES:
+            form_of_address = FORM_OF_ADDRESS_ALIASES[item.lower()]
         else:
             prefixes.append(item)
     return {
@@ -264,8 +282,8 @@ def _decode_n(value):
         "given_name": " ".join(_values(given)),
         "middle_name": " ".join(_values(middle)),
         "form_of_address": form_of_address,
-        "name_prefix": " ".join(prefixes),
-        "name_suffix": " ".join(_values(suffix)),
+        "honorific_prefix": " ".join(prefixes),
+        "honorific_suffix": " ".join(_values(suffix)),
     }
 
 
@@ -314,15 +332,15 @@ def _encode(name, item):
         return f"{name}:{_escape(item)}"
     if name == "N":
         prefixes = (
-            WRITTEN_HONORIFICS.get(item["form_of_address"], ""),
-            item["name_prefix"],
+            form_of_address_abbreviation(item["form_of_address"]),
+            item["honorific_prefix"],
         )
         components = (
             item["family_name"],
             item["given_name"],
             item["middle_name"],
             ",".join(_escape(prefix) for prefix in prefixes if prefix),
-            item["name_suffix"],
+            item["honorific_suffix"],
         )
         return "N:" + ";".join(
             part if index == 3 else _escape(part)
@@ -656,11 +674,11 @@ def _parse_card(lines):
         "full_name": "",
         "kind": "",
         "form_of_address": "",
-        "name_prefix": "",
+        "honorific_prefix": "",
         "given_name": "",
         "middle_name": "",
         "family_name": "",
-        "name_suffix": "",
+        "honorific_suffix": "",
         "nickname": "",
         "emails": [],
         "phones": [],
@@ -733,7 +751,7 @@ def structured_name(contact):
     merged = contact.merged_value
     return {
         field: merged(field) or ""
-        for field in ("form_of_address", "name_prefix", *NAME_PARTS)
+        for field in ("form_of_address", "honorific_prefix", *NAME_PARTS)
     }
 
 
