@@ -30,7 +30,7 @@ import {
 import { composedNameOf, isOrganization } from "../../utils";
 import { personNameAfterOrganization, type PersonName } from "./formName";
 import { ContactAvatar } from "../avatar/ContactAvatar";
-import type { Contact, ContactPayload, KindEnum, TypedValue } from "../../types";
+import type { Contact, ContactPayload, TypedValue } from "../../types";
 
 const PHOTO_SIZE = 192;
 
@@ -193,8 +193,7 @@ export const ContactFormModal = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const initial: Partial<Contact> = contact ?? {};
-  const [kind, setKind] = useState<KindEnum | "">(initial.kind ?? "");
-  const isOrg = isOrganization({ kind });
+  const [isOrg, setIsOrg] = useState(isOrganization(initial));
   const [formOfAddress, setFormOfAddress] = useState<string>(initial.form_of_address ?? "");
   const [honorificPrefix, setHonorificPrefix] = useState(initial.honorific_prefix ?? "");
   const [givenName, setGivenName] = useState(initial.given_name ?? "");
@@ -237,7 +236,7 @@ export const ContactFormModal = ({
     setPersonName({ fullName, isFullNameCustom, organizationName: displayedName });
     setFullName(displayedName);
     setIsFullNameCustom(true);
-    setKind("org");
+    setIsOrg(true);
   };
 
   const switchToPerson = () => {
@@ -246,8 +245,7 @@ export const ContactFormModal = ({
     setFullName(name.fullName);
     setIsFullNameCustom(name.isFullNameCustom);
     setPersonName(null);
-    // An empty kind already reads as a person: state it only on a change.
-    setKind(initial.kind === "org" ? "individual" : (initial.kind ?? ""));
+    setIsOrg(false);
   };
   const [company, setCompany] = useState(contact?.company ?? "");
   const [department, setDepartment] = useState(contact?.department ?? "");
@@ -292,8 +290,11 @@ export const ContactFormModal = ({
       // Shared contacts carry no per-user labels.
       ...(isOrgContact ? {} : { label_ids: labelIds }),
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
-      // An empty kind stays as it is: the form never clears a stated kind.
-      ...(kind ? { kind } : {}),
+      // The form sends the kind only on a change, so a stated kind stays.
+      // A person has no stated kind, as in Apple Contacts.
+      ...(isOrg === isOrganization(initial)
+        ? {}
+        : { kind: (isOrg ? "org" : "") as ContactPayload["kind"] }),
       form_of_address: formOfAddress as ContactPayload["form_of_address"],
       honorific_prefix: honorificPrefix.trim(),
       given_name: givenName.trim(),
