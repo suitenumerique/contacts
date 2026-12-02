@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { colorOf, initialsOf } from "../components/avatar/ContactAvatar";
-import { personNameAfterOrganization } from "../components/contact-form/formName";
 import { deleteModalPrefix } from "../components/contact-detail/DeleteContactModal";
 import { filtersFromSearch, parseContactsSearch } from "../navigation";
 import {
@@ -184,30 +183,5 @@ describe("deleteModalPrefix", () => {
   it("uses the revert wording for overlays and trash wording otherwise", () => {
     expect(deleteModalPrefix({ overlay_of: "abc" })).toBe("contacts.revertModal");
     expect(deleteModalPrefix({ overlay_of: null })).toBe("contacts.deleteModal");
-  });
-});
-
-describe("personNameAfterOrganization", () => {
-  it("restores the person name when the organization name did not change", () => {
-    const before = { fullName: "", isFullNameCustom: false, organizationName: "Ada Lovelace" };
-    expect(personNameAfterOrganization("Ada Lovelace", before)).toEqual({
-      fullName: "",
-      isFullNameCustom: false,
-    });
-  });
-
-  it("keeps an edited organization name as a written name", () => {
-    const before = { fullName: "", isFullNameCustom: false, organizationName: "Ada Lovelace" };
-    expect(personNameAfterOrganization("Lovelace SA", before)).toEqual({
-      fullName: "Lovelace SA",
-      isFullNameCustom: true,
-    });
-  });
-
-  it("keeps the name of a contact that was an organization when the form opened", () => {
-    expect(personNameAfterOrganization("Service de Brigny", null)).toEqual({
-      fullName: "Service de Brigny",
-      isFullNameCustom: true,
-    });
   });
 });

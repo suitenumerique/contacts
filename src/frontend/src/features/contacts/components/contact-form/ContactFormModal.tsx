@@ -28,7 +28,6 @@ import {
   useUpdateContact,
 } from "../../hooks/useContactsQueries";
 import { composedNameOf, isOrganization } from "../../utils";
-import { personNameAfterOrganization, type PersonName } from "./formName";
 import { ContactAvatar } from "../avatar/ContactAvatar";
 import type { Contact, ContactPayload, TypedValue } from "../../types";
 
@@ -228,7 +227,11 @@ export const ContactFormModal = ({
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
   // The name state of the person when the user selects an organization.
-  const [personName, setPersonName] = useState<PersonName | null>(null);
+  const [personName, setPersonName] = useState<{
+    fullName: string;
+    isFullNameCustom: boolean;
+    organizationName: string;
+  } | null>(null);
 
   const switchToOrganization = () => {
     if (isOrg) return;
@@ -241,9 +244,13 @@ export const ContactFormModal = ({
 
   const switchToPerson = () => {
     if (!isOrg) return;
-    const name = personNameAfterOrganization(fullName, personName);
-    setFullName(name.fullName);
-    setIsFullNameCustom(name.isFullNameCustom);
+    // Restore the person name, unless the user edited the organization name.
+    if (personName?.organizationName === fullName) {
+      setFullName(personName.fullName);
+      setIsFullNameCustom(personName.isFullNameCustom);
+    } else {
+      setIsFullNameCustom(true);
+    }
     setPersonName(null);
     setIsOrg(false);
   };
