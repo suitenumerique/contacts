@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { colorOf, initialsOf } from "../components/avatar/ContactAvatar";
-import { personNameAfterStructure } from "../components/contact-form/formName";
+import { personNameAfterOrganization } from "../components/contact-form/formName";
 import { deleteModalPrefix } from "../components/contact-detail/DeleteContactModal";
 import { filtersFromSearch, parseContactsSearch } from "../navigation";
 import {
@@ -187,25 +187,25 @@ describe("deleteModalPrefix", () => {
   });
 });
 
-describe("personNameAfterStructure", () => {
-  it("restores the person name when the structure name did not change", () => {
-    const before = { fullName: "", isFullNameCustom: false, structureName: "Ada Lovelace" };
-    expect(personNameAfterStructure("Ada Lovelace", before)).toEqual({
+describe("personNameAfterOrganization", () => {
+  it("restores the person name when the organization name did not change", () => {
+    const before = { fullName: "", isFullNameCustom: false, organizationName: "Ada Lovelace" };
+    expect(personNameAfterOrganization("Ada Lovelace", before)).toEqual({
       fullName: "",
       isFullNameCustom: false,
     });
   });
 
-  it("keeps an edited structure name as a written name", () => {
-    const before = { fullName: "", isFullNameCustom: false, structureName: "Ada Lovelace" };
-    expect(personNameAfterStructure("Lovelace SA", before)).toEqual({
+  it("keeps an edited organization name as a written name", () => {
+    const before = { fullName: "", isFullNameCustom: false, organizationName: "Ada Lovelace" };
+    expect(personNameAfterOrganization("Lovelace SA", before)).toEqual({
       fullName: "Lovelace SA",
       isFullNameCustom: true,
     });
   });
 
-  it("keeps the name of a contact that was a structure when the form opened", () => {
-    expect(personNameAfterStructure("Service de Brigny", null)).toEqual({
+  it("keeps the name of a contact that was an organization when the form opened", () => {
+    expect(personNameAfterOrganization("Service de Brigny", null)).toEqual({
       fullName: "Service de Brigny",
       isFullNameCustom: true,
     });

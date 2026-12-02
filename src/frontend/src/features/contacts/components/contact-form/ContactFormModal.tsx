@@ -28,7 +28,7 @@ import {
   useUpdateContact,
 } from "../../hooks/useContactsQueries";
 import { composedNameOf, isOrganization } from "../../utils";
-import { personNameAfterStructure, type PersonName } from "./formName";
+import { personNameAfterOrganization, type PersonName } from "./formName";
 import { ContactAvatar } from "../avatar/ContactAvatar";
 import type { Contact, ContactPayload, KindEnum, TypedValue } from "../../types";
 
@@ -222,26 +222,26 @@ export const ContactFormModal = ({
     family_name: familyName,
     honorific_suffix: honorificSuffix,
   });
-  // An emptied custom name falls back to the parts, as the server does. A
-  // structure uses the full name as it is.
+  // An emptied custom name falls back to the parts, as the server does. An
+  // organization uses the full name as it is.
   const displayedName = isOrg
     ? fullName.trim()
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
-  // The name state of the person when the user selects a structure.
+  // The name state of the person when the user selects an organization.
   const [personName, setPersonName] = useState<PersonName | null>(null);
 
   const chooseKind = (organization: boolean) => {
     if (organization === isOrg) return;
     if (organization) {
       // Keep the name the user sees as the organization's name.
-      setPersonName({ fullName, isFullNameCustom, structureName: displayedName });
+      setPersonName({ fullName, isFullNameCustom, organizationName: displayedName });
       setFullName(displayedName);
       setIsFullNameCustom(true);
       setKind("org");
       return;
     }
-    const name = personNameAfterStructure(fullName, personName);
+    const name = personNameAfterOrganization(fullName, personName);
     setFullName(name.fullName);
     setIsFullNameCustom(name.isFullNameCustom);
     setPersonName(null);
@@ -486,7 +486,7 @@ export const ContactFormModal = ({
                 onChange={(event) => setHonorificSuffix(event.target.value)}
               />
             </div>
-            {/* The nickname of a structure (an acronym) is not a name of its contact person. */}
+            {/* The nickname of an organization (an acronym) is not a name of its contact person. */}
             {!isOrg && (
               <Input
                 label={t("contacts.form.nickname")}
@@ -574,7 +574,7 @@ export const ContactFormModal = ({
             onChange={(event) => setDepartment(event.target.value)}
           />
         </div>
-        {/* A structure has no job title. Save keeps a value from an import. */}
+        {/* An organization has no job title. Save keeps a value from an import. */}
         {!isOrg && (
           <Input
             label={t("contacts.form.jobTitle")}
