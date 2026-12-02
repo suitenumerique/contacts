@@ -53,10 +53,10 @@ import { useContactsModals } from "../../modals";
 import type { Contact, TypedValue } from "../../types";
 import {
   canJoinGroup,
+  composeName,
   honorificOf,
   isOrganization,
   structuredNameOf,
-  composeName,
   websiteHref,
 } from "../../utils";
 import { ContactAvatar } from "../avatar/ContactAvatar";
@@ -310,7 +310,8 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
   // The parts are worth showing when the displayed name does not already
   // say it all (a title, a middle name, a free-form display name...).
   const structuredName = structuredNameOf(contact);
-  // The name parts of an organization are its contact person.
+  // The name parts of an organization are its contact person. The call
+  // leaves out the kind, so the contact person keeps its honorific.
   const contactPerson = isOrganization(contact)
     ? composeName(honorificOf(t, { form_of_address: contact.form_of_address }), structuredName)
     : "";

@@ -28,7 +28,7 @@ import {
   useUpdateContact,
 } from "../../hooks/useContactsQueries";
 import { composedNameOf, isOrganization } from "../../utils";
-import { personNameAfterStructure, type FormName } from "./formName";
+import { personNameAfterStructure, type PersonName } from "./formName";
 import { ContactAvatar } from "../avatar/ContactAvatar";
 import type { Contact, ContactPayload, KindEnum, TypedValue } from "../../types";
 
@@ -229,7 +229,7 @@ export const ContactFormModal = ({
     : (isFullNameCustom ? fullName.trim() : "") || composedName;
 
   // The name state of the person when the user selects a structure.
-  const [personName, setPersonName] = useState<(FormName & { structureName: string }) | null>(null);
+  const [personName, setPersonName] = useState<PersonName | null>(null);
 
   const chooseKind = (organization: boolean) => {
     if (organization === isOrg) return;
@@ -293,7 +293,6 @@ export const ContactFormModal = ({
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
       // An empty kind stays as it is: the form never clears a stated kind.
       ...(kind ? { kind } : {}),
-      // The name parts of a structure are its contact person.
       form_of_address: formOfAddress as ContactPayload["form_of_address"],
       honorific_prefix: honorificPrefix.trim(),
       given_name: givenName.trim(),
