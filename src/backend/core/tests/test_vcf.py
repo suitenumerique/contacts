@@ -628,9 +628,9 @@ def test_modeled_values_are_decoded():
     (card,), _errors = parse_vcf(RICH_VCF)
     assert card["given_name"] == "John Paul"  # N components may be lists
     assert card["middle_name"] == "Q"
-    assert card["name_suffix"] == "Jr"
+    assert card["honorific_suffix"] == "Jr"
     assert card["form_of_address"] == "mr"
-    assert card["name_prefix"] == ""  # "Mr." gives the form of address
+    assert card["honorific_prefix"] == ""  # "Mr." gives the form of address
     assert card["company"] == "Brigny Agglo"
     assert card["department"] == "Direction, Service"
     assert card["job_title"] == "Chef, projet"  # not cut at the comma
@@ -681,7 +681,7 @@ def test_mademoiselle_and_ms_read_as_madame(prefix):
     )
     (card,), _errors = parse_vcf(vcard)
     assert card["form_of_address"] == "ms"
-    assert card["name_prefix"] == "Dr"
+    assert card["honorific_prefix"] == "Dr"
 
 
 def test_an_edited_column_wins_over_its_shadow_line():
@@ -691,13 +691,13 @@ def test_an_edited_column_wins_over_its_shadow_line():
     _again, output = round_trip(card)
     assert "\r\nADR;TYPE=WORK:;;2 rue Y\\n69000 Lyon;;;;\r\n" in output
     # Rebuilt from the columns, which hold the middle name and suffix too.
-    assert "\r\nN:Smith;John Paul;Q;M.;Jr\r\n" in output
+    assert "\r\nN:Smith;John Paul;Q;Mr;Jr\r\n" in output
     assert "1 rue X" not in output
 
 
 NAMES_VCF = (
     "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Hélène de La Tour\r\n"
-    "N:de La Tour;Hélène;Marie;Mme,Dr;III\r\nNICKNAME:Léna\r\n"
+    "N:de La Tour;Hélène;Marie;Ms,Dr;III\r\nNICKNAME:Léna\r\n"
     "EMAIL:helene@example.org\r\nEND:VCARD\r\n"
 )
 
@@ -709,21 +709,21 @@ def test_every_n_component_has_a_column():
         for field in (
             "full_name",
             "form_of_address",
-            "name_prefix",
+            "honorific_prefix",
             "given_name",
             "middle_name",
             "family_name",
-            "name_suffix",
+            "honorific_suffix",
             "nickname",
         )
     } == {
         "full_name": "Hélène de La Tour",
         "form_of_address": "ms",
-        "name_prefix": "Dr",
+        "honorific_prefix": "Dr",
         "given_name": "Hélène",
         "middle_name": "Marie",
         "family_name": "de La Tour",
-        "name_suffix": "III",
+        "honorific_suffix": "III",
         "nickname": "Léna",
     }
     # Written back from the columns alone, not from a shadow line.
@@ -735,15 +735,15 @@ def test_name_columns_written_on_the_web_serialize_to_n_and_nickname():
     contact = factories.ContactFactory(
         full_name="Hélène de La Tour",
         form_of_address="ms",
-        name_prefix="Dr",
+        honorific_prefix="Dr",
         given_name="Hélène",
         middle_name="Marie",
         family_name="de La Tour",
-        name_suffix="III",
+        honorific_suffix="III",
         nickname="Léna",
     )
     output = serialize_contacts([contact])
-    assert "\r\nN:de La Tour;Hélène;Marie;Mme,Dr;III\r\n" in output
+    assert "\r\nN:de La Tour;Hélène;Marie;Ms,Dr;III\r\n" in output
     assert "\r\nNICKNAME:Léna\r\n" in output
 
 
@@ -788,7 +788,7 @@ def test_row_written_on_the_web_serializes_inline_photo_and_uid():
     )
     output = serialize_contacts([contact])
     assert "\r\nFN:Ada Lovelace\r\n" in output
-    assert "\r\nN:Lovelace;Ada;;Mme;\r\n" in output
+    assert "\r\nN:Lovelace;Ada;;Ms;\r\n" in output
     assert "\r\nPHOTO;ENCODING=b;TYPE=PNG:iVBORw0KGgo=\r\n" in output
     assert f"\r\nUID:{contact.pk}\r\n" in output
     (card,), _errors = parse_vcf(output)
