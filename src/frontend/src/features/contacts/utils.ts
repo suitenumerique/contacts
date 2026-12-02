@@ -60,9 +60,15 @@ export const composedNameOf = (contact: NameParts) =>
 export const structuredNameOf = (contact: NameParts) =>
   composeName(contact.honorific_prefix, composedNameOf(contact));
 
-/** What the list files a contact under: its family name, else its name. */
-export const sortNameOf = (contact: { family_name?: string; display_name: string }) =>
-  contact.family_name?.trim() || contact.display_name;
+/**
+ * What the list files a contact under: its family name, else its name. An
+ * organization goes under its name: its name parts are its contact person.
+ */
+export const sortNameOf = (contact: {
+  kind?: string | null;
+  family_name?: string;
+  display_name: string;
+}) => (!isOrganization(contact) && contact.family_name?.trim()) || contact.display_name;
 
 /**
  * Split a displayed name around its family name, to emphasize the part

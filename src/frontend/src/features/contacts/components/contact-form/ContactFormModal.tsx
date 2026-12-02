@@ -293,14 +293,13 @@ export const ContactFormModal = ({
       ...(isEdit || forkSourceId ? {} : { is_org_contact: isOrgContact }),
       // An empty kind stays as it is: the form never clears a stated kind.
       ...(kind ? { kind } : {}),
-      // A structure uses the full name. Save clears the name parts of a
-      // person, but keeps the nickname (an acronym, for example).
-      form_of_address: (isOrg ? "" : formOfAddress) as ContactPayload["form_of_address"],
-      honorific_prefix: isOrg ? "" : honorificPrefix.trim(),
-      given_name: isOrg ? "" : givenName.trim(),
-      middle_name: isOrg ? "" : middleName.trim(),
-      family_name: isOrg ? "" : familyName.trim(),
-      honorific_suffix: isOrg ? "" : honorificSuffix.trim(),
+      // The name parts of a structure are its contact person.
+      form_of_address: formOfAddress as ContactPayload["form_of_address"],
+      honorific_prefix: honorificPrefix.trim(),
+      given_name: givenName.trim(),
+      middle_name: middleName.trim(),
+      family_name: familyName.trim(),
+      honorific_suffix: honorificSuffix.trim(),
       nickname: nickname.trim(),
       full_name: displayedName,
       company: company.trim(),
@@ -431,97 +430,102 @@ export const ContactFormModal = ({
             ))}
           </div>
         </div>
-        {isOrg ? (
-          <Input
-            label={`${t("contacts.form.orgName")} *`}
-            value={fullName}
-            fullWidth
-            data-testid="contact-full-name"
-            onChange={(event) => setFullName(event.target.value)}
-          />
-        ) : (
+        {isOrg && (
           <>
-            <div className="contact-form__names">
-              <Select
-                className="contact-form__form-of-address"
-                label={t("contacts.form.formOfAddress")}
-                options={formOfAddressOptions}
-                value={formOfAddress || undefined}
-                onChange={(event) =>
-                  setFormOfAddress(event.target.value ? String(event.target.value) : "")
-                }
-              />
-              <Input
-                label={t("contacts.form.givenName")}
-                value={givenName}
-                data-testid="contact-given-name"
-                onChange={(event) => setGivenName(event.target.value)}
-              />
-              <Input
-                label={t("contacts.form.familyName")}
-                value={familyName}
-                data-testid="contact-family-name"
-                onChange={(event) => setFamilyName(event.target.value)}
-              />
-            </div>
-            {showMoreNames ? (
-              <>
-                <div className="contact-form__names">
-                  <Input
-                    label={t("contacts.form.honorificPrefix")}
-                    value={honorificPrefix}
-                    data-testid="contact-honorific-prefix"
-                    onChange={(event) => setHonorificPrefix(event.target.value)}
-                  />
-                  <Input
-                    label={t("contacts.form.middleName")}
-                    value={middleName}
-                    data-testid="contact-middle-name"
-                    onChange={(event) => setMiddleName(event.target.value)}
-                  />
-                  <Input
-                    label={t("contacts.form.honorificSuffix")}
-                    value={honorificSuffix}
-                    data-testid="contact-honorific-suffix"
-                    onChange={(event) => setHonorificSuffix(event.target.value)}
-                  />
-                </div>
-                <Input
-                  label={t("contacts.form.nickname")}
-                  value={nickname}
-                  fullWidth
-                  data-testid="contact-nickname"
-                  onChange={(event) => setNickname(event.target.value)}
-                />
-              </>
-            ) : (
-              <div>
-                <Button
-                  size="small"
-                  color="neutral"
-                  variant="tertiary"
-                  icon={<Plus />}
-                  onClick={() => setShowMoreNames(true)}
-                  data-testid="contact-more-names"
-                >
-                  {t("contacts.form.moreNames")}
-                </Button>
-              </div>
-            )}
             <Input
-              label={`${t("contacts.form.fullName")} *`}
-              text={t("contacts.form.fullNameHint")}
-              value={isFullNameCustom ? fullName : composedName}
+              label={`${t("contacts.form.orgName")} *`}
+              value={fullName}
               fullWidth
               data-testid="contact-full-name"
-              onChange={(event) => {
-                setFullName(event.target.value);
-                setIsFullNameCustom(true);
-              }}
-              // Left empty: follow the parts again.
-              onBlur={() => setIsFullNameCustom(!!fullName.trim())}
+              onChange={(event) => setFullName(event.target.value)}
             />
+            <h4 className="contact-form__subsection">{t("contacts.form.contactPerson")}</h4>
           </>
+        )}
+        <div className="contact-form__names">
+          <Select
+            className="contact-form__form-of-address"
+            label={t("contacts.form.formOfAddress")}
+            options={formOfAddressOptions}
+            value={formOfAddress || undefined}
+            onChange={(event) =>
+              setFormOfAddress(event.target.value ? String(event.target.value) : "")
+            }
+          />
+          <Input
+            label={t("contacts.form.givenName")}
+            value={givenName}
+            data-testid="contact-given-name"
+            onChange={(event) => setGivenName(event.target.value)}
+          />
+          <Input
+            label={t("contacts.form.familyName")}
+            value={familyName}
+            data-testid="contact-family-name"
+            onChange={(event) => setFamilyName(event.target.value)}
+          />
+        </div>
+        {showMoreNames ? (
+          <>
+            <div className="contact-form__names">
+              <Input
+                label={t("contacts.form.honorificPrefix")}
+                value={honorificPrefix}
+                data-testid="contact-honorific-prefix"
+                onChange={(event) => setHonorificPrefix(event.target.value)}
+              />
+              <Input
+                label={t("contacts.form.middleName")}
+                value={middleName}
+                data-testid="contact-middle-name"
+                onChange={(event) => setMiddleName(event.target.value)}
+              />
+              <Input
+                label={t("contacts.form.honorificSuffix")}
+                value={honorificSuffix}
+                data-testid="contact-honorific-suffix"
+                onChange={(event) => setHonorificSuffix(event.target.value)}
+              />
+            </div>
+            {/* The nickname of a structure (an acronym) is not a name of its contact person. */}
+            {!isOrg && (
+              <Input
+                label={t("contacts.form.nickname")}
+                value={nickname}
+                fullWidth
+                data-testid="contact-nickname"
+                onChange={(event) => setNickname(event.target.value)}
+              />
+            )}
+          </>
+        ) : (
+          <div>
+            <Button
+              size="small"
+              color="neutral"
+              variant="tertiary"
+              icon={<Plus />}
+              onClick={() => setShowMoreNames(true)}
+              data-testid="contact-more-names"
+            >
+              {t("contacts.form.moreNames")}
+            </Button>
+          </div>
+        )}
+        {!isOrg && (
+          <Input
+            label={`${t("contacts.form.fullName")} *`}
+            text={t("contacts.form.fullNameHint")}
+            value={isFullNameCustom ? fullName : composedName}
+            fullWidth
+            data-testid="contact-full-name"
+            onChange={(event) => {
+              setFullName(event.target.value);
+              setIsFullNameCustom(true);
+            }}
+            // Left empty: follow the parts again.
+            onBlur={() => setIsFullNameCustom(!!fullName.trim())}
+          />
         )}
 
         <h3 className="contact-form__section">{t("contacts.form.coordinates")}</h3>

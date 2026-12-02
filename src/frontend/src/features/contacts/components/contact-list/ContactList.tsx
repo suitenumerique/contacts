@@ -131,7 +131,9 @@ const ListToolbar = ({ search }: { search: ContactsSearch }) => {
 
 /** The name, with the family name the list is sorted on in bold. */
 const ContactRowName = ({ contact }: { contact: ContactListItem }) => {
-  const parts = splitAroundFamilyName(contact.display_name, contact.family_name);
+  const parts = isOrganization(contact)
+    ? null
+    : splitAroundFamilyName(contact.display_name, contact.family_name);
   return (
     <span className="contact-row__name">
       {parts ? (

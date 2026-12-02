@@ -55,6 +55,10 @@ describe("name helpers", () => {
   it("files a contact under its family name, else its displayed name", () => {
     expect(sortNameOf({ family_name: "Siou", display_name: "Alban Siou" })).toBe("Siou");
     expect(sortNameOf({ family_name: "", display_name: "Médiathèque" })).toBe("Médiathèque");
+    // The family name of an organization is its contact person.
+    expect(sortNameOf({ kind: "org", family_name: "Durand", display_name: "Médiathèque" })).toBe(
+      "Médiathèque",
+    );
   });
 
   it("splits the displayed name around the family name", () => {
