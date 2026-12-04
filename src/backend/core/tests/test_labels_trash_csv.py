@@ -16,7 +16,7 @@ from rest_framework.test import APIClient
 
 from core import factories, models
 from core.authentication.backends import OIDCAuthenticationBackend
-from core.services.csv_service import parse_csv
+from core.services.csv_service import NoKnownColumnError, parse_csv, parse_csv_file
 from core.tasks import import_contacts, import_contacts_task
 
 pytestmark = pytest.mark.django_db
@@ -597,6 +597,22 @@ def test_csv_unreadable_rows_give_one_log_record(csv_log):
     assert len(csv_log.records) == 1
 
 
+def test_csv_without_a_known_column_is_refused():
+    with pytest.raises(NoKnownColumnError):
+        parse_csv("Liste des invités\nmardi 14h\n")
+
+
+def test_csv_names_the_unread_columns_that_have_data():
+    _cards, ignored, errors = parse_csv_file(
+        "prenom,nom,Birthday,Empty,,Website 1 - Value\n"
+        "Ada,Lovelace,1815-12-10,,x,https://ada.example\n"
+        "Alan,Turing,,,,\n"
+    )
+
+    assert ignored == ["Birthday"]
+    assert errors == 0
+
+
 def test_csv_failed_rows_give_one_traceback(csv_log, monkeypatch):
     def fail(*args):
         raise ValueError("bad row")
@@ -786,7 +802,7 @@ def test_import_task_reports_a_parser_crash_as_failure(client, user, monkeypatch
     def explode(_data):
         raise ValueError("boom")
 
-    monkeypatch.setattr("core.services.csv_service.parse_csv", explode)
+    monkeypatch.setattr("core.services.csv_service.parse_csv_file", explode)
     response = client.post(
         f"{CONTACTS_URL}import-csv/",
         {"file": io.BytesIO(SAMPLE_CSV.encode())},
@@ -810,6 +826,28 @@ def test_import_task_status_reports_success(client, user):
 
     assert status["status"] == "SUCCESS"
     assert status["result"]["imported"] == 2
+    assert status["result"]["ignored_columns"] == []
+
+
+def test_import_task_reports_a_file_without_a_known_column(client, user):
+    response = client.post(
+        f"{CONTACTS_URL}import-csv/",
+        {"file": io.BytesIO("Liste des invités\nmardi 14h\n".encode())},
+        format="multipart",
+    )
+    status = client.get(f"/api/v1.0/tasks/{response.json()['task_id']}/").json()
+
+    assert status["status"] == "FAILURE"
+    assert status["result"]["error_details"] == [
+        {"entry": None, "name": "", "reason": "no_known_column"}
+    ]
+
+
+def test_import_result_names_the_unread_columns(user):
+    result = import_contacts(user, "csv", b"prenom,nom,Birthday\nAda,Lovelace,1815\n")
+
+    assert result["imported"] == 1
+    assert result["ignored_columns"] == ["Birthday"]
 
 
 def test_import_task_does_not_carry_the_file(client, user, monkeypatch):

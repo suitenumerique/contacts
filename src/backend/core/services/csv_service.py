@@ -22,7 +22,8 @@ UTF-8 with optional BOM)::
 - ``labels``: label names separated by ``;`` inside the cell (or ``,``
   when the file delimiter is ``;``).
 
-Unknown columns are ignored. Common alternative headers are mapped:
+Unknown columns are ignored, and the import result names those with data.
+A file with no known column is refused. Common alternative headers are mapped:
 French ones (``prenom``, ``nom``, ``courriel``, ``telephone``,
 ``organisme``, ``service``, ``poste``...), plain ``email`` / ``phone`` /
 ``phone2`` columns, and Google Contacts and Outlook exports. The import
@@ -316,12 +317,30 @@ def _resolve_header(cells):
     return columns
 
 
+class NoKnownColumnError(ValueError):
+    """The header of a CSV file has no column that the import reads."""
+
+
 def parse_csv(data):
     """Parse CSV bytes/str into Contact field dicts.
 
     Returns ``(cards, errors)``; each card holds the same Contact fields and
     ``label_names`` as a ``vcf_service.parse_vcf`` card, without ``photo``
-    or ``vcard_extra``.
+    or ``vcard_extra``. Raises ``NoKnownColumnError`` as ``parse_csv_file``.
+    """
+    cards, _ignored, errors = parse_csv_file(data)
+    return cards, errors
+
+
+def parse_csv_file(data):
+    """Parse CSV bytes/str into ``(cards, ignored_columns, errors)``.
+
+    *cards* and *errors* as ``parse_csv``. *ignored_columns* are the header
+    names of the columns that the parser does not read and that have a
+    value in at least one row: the data that the import loses.
+
+    Raises ``NoKnownColumnError`` when no header cell is known. The parser
+    refuses such a file, so that it does not import wrong data.
     """
     data = decode_text(data)
 
@@ -332,12 +351,11 @@ def parse_csv(data):
 
     rows, errors = _read_rows(data, dialect)
     if not rows:
-        return [], errors
+        return [], [], errors
 
     columns = _resolve_header(rows[0])
     if not any(columns):
-        # No recognizable header: refuse rather than mis-import.
-        return [], errors + len(rows)
+        raise NoKnownColumnError
 
     label_separator = "," if dialect.delimiter == ";" else ";"
     cards = []
@@ -354,7 +372,22 @@ def parse_csv(data):
             failures += 1
     if failures > 1:
         logger.error("Failed to parse %d CSV rows", failures)
-    return cards, errors + failures
+    return cards, _ignored_columns(rows, columns), errors + failures
+
+
+def _ignored_columns(rows, columns):
+    """The header names of the unread columns that have a value in a row."""
+    header = rows[0]
+    unread = [
+        position
+        for position, column in enumerate(columns)
+        if column is None and header[position].strip()
+    ]
+    return [
+        header[position].strip()
+        for position in unread
+        if any(position < len(row) and row[position].strip() for row in rows[1:])
+    ]
 
 
 def _read_rows(data, dialect):
